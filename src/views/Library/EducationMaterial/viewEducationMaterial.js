@@ -70,7 +70,7 @@ const ViewEducationMaterial = ({ showView, handleViewClose, educationMaterial, h
                         /* eslint-disable-next-line react/jsx-no-target-blank */
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="pl-2"
+                        className="ps-2"
                       >
                         {educationMaterial.file.fileName}
                       </a>

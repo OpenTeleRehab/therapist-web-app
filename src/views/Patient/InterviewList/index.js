@@ -6,7 +6,7 @@ import { getTranslate } from 'react-localize-redux';
 import settings from 'settings';
 import { END_POINTS } from 'variables/endPoint';
 import { useList } from 'hooks/useList';
-import { useParams } from 'react-router-dom/cjs/react-router-dom.min';
+import { useParams } from 'react-router-dom';
 import moment from 'moment';
 import QuestionRenderer from '../../../components/ScreeningQuestionnaire/QuestionRenderer';
 import { useForm, FormProvider } from 'react-hook-form';
@@ -212,7 +212,7 @@ const InterviewHistory = ({ patientId: propPatientId }) => {
         <div style={{ maxHeight: '70vh', overflowY: 'auto', padding: '10px' }}>
           {currentSection && (
             <div>
-              <h6 className="font-weight-bold mb-3">{currentSection?.title}</h6>
+              <h6 className="fw-bold mb-3">{currentSection?.title}</h6>
               <FormProvider {...methods}>
                 {currentSection.questions.map((question) => (
                   <QuestionRenderer
@@ -223,12 +223,12 @@ const InterviewHistory = ({ patientId: propPatientId }) => {
                 ))}
               </FormProvider>
               <div className="mt-4 p-3 bg-light rounded">
-                <h6 className="font-weight-bold text-center">
+                <h6 className="fw-bold text-center">
                   {translate('phc.interview_summary_information')}
                 </h6>
                 <div className="d-flex justify-content-between align-items-center mt-2">
                   <span>{currentSection.title}</span>
-                  <span className="font-weight-bold">
+                  <span className="fw-bold">
                     {translate('common.interview_total_score_of_max_score', { total_score: totalScore, max_score: getSectionMaxScores(currentSection) })}
                   </span>
                 </div>
@@ -246,7 +246,7 @@ const InterviewHistory = ({ patientId: propPatientId }) => {
                 >
                   {translate('common.back')}
                 </Button>
-                <span className="font-weight-bold">
+                <span className="fw-bold">
                   {step + 1} / {currentQuestionnaire?.sections?.length}
                 </span>
                 <Button

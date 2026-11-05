@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 const QuestionText = ({ questionText, required }) => {
   return (
     <div className='mb-2'>
-      <Form.Label className='font-weight-bold'>
+      <Form.Label className='fw-bold'>
         {questionText}
         {required === 1 && <span className='text-danger'> * </span>}
       </Form.Label>

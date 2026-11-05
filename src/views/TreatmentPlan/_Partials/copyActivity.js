@@ -115,7 +115,7 @@ const CopyActivity = ({ show, handleClose, activities, setActivities, dayActivit
       elements.push(
         <Row key={i}>
           <Col>
-            <Form.Group controlId={`formDay-${i + 1}`}>
+            <Form.Group className="mb-3" controlId={`formDay-${i + 1}`}>
               <Form.Check
                 name={`day-${i + 1}`}
                 onChange={(e) => handleDayChange(e)}
@@ -136,7 +136,7 @@ const CopyActivity = ({ show, handleClose, activities, setActivities, dayActivit
       elements.push(
         <Row key={i}>
           <Col>
-            <Form.Group controlId={`formWeek-${i}`}>
+            <Form.Group className="mb-3" controlId={`formWeek-${i}`}>
               <Form.Check
                 name={`week-${i + 1}`}
                 onChange={(e) => handleWeekChange(e)}

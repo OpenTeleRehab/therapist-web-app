@@ -105,7 +105,7 @@ const ListQuestionnaireCard = ({ questionnaireIds, onSelectionRemove, readOnly, 
                       questionnaire.title.length <= 50
                         ? <h5 className="card-title">
                           {therapistId === questionnaire.therapist_id && (
-                            <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                            <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                           )}
                           { questionnaire.title }
                         </h5>
@@ -115,7 +115,7 @@ const ListQuestionnaireCard = ({ questionnaireIds, onSelectionRemove, readOnly, 
                           >
                             <h5 className="card-title">
                               {therapistId === questionnaire.therapist_id && (
-                                <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                               )}
                               { questionnaire.title }
                             </h5>

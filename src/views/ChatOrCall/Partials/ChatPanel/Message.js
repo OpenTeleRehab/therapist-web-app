@@ -108,7 +108,7 @@ const Message = ({ translate, messages, currentUser, msgOuterHeight }) => {
                     <div className={`d-flex flex-row align-items-center ${isSameOwner ? 'justify-content-end' : 'justify-content-start'} chat-message-info`}>
                       <span className="chat-message-time">{moment(_updatedAt).format('LT')}</span>
                       {direction === 'right' && received && (
-                        <span className="chat-message-received ml-1 pb-1">
+                        <span className="chat-message-received ms-1 pb-1">
                           <GiCheckMark size={10} color="#FFFFFF" />
                         </span>
                       )}

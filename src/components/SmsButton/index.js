@@ -34,8 +34,4 @@ SmsButton.propTypes = {
   maxSms: PropTypes.number
 };
 
-SmsButton.defaultProps = {
-  isVideo: false
-};
-
 export default SmsButton;

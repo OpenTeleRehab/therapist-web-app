@@ -1,3 +1,4 @@
+import { isCancel } from 'axios';
 import axios from 'utils/axios';
 import { getCountryIsoCode } from 'utils/country';
 
@@ -54,6 +55,9 @@ const getPatientsForChatroom = () => {
       }
     )
     .catch((e) => {
+      if (isCancel(e)) {
+        return e;
+      }
       return e.response.data;
     });
 };

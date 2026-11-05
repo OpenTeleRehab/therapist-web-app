@@ -213,8 +213,8 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
             ))}
 
             {currentQuestion.type === 'open-text' && (
-              <div className="ml-1">
-                <Form.Group controlId="formValue">
+              <div className="ms-1">
+                <Form.Group className="mb-3" controlId="formValue">
                   <Form.Control
                     type="text"
                     aria-label="Text input box"
@@ -228,8 +228,8 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
             )}
 
             {currentQuestion.type === 'open-number' && (
-              <div className="ml-1">
-                <Form.Group controlId="formValue">
+              <div className="ms-1">
+                <Form.Group className="mb-3" controlId="formValue">
                   <Form.Control
                     type="number"
                     aria-label="Number input box"
@@ -252,7 +252,7 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
       <Modal.Footer className="d-flex justify-content-between">
         <div className="action">
           {currentIndex > 0 && (
-            <Button variant="primary" onClick={handlePrevious} className='mr-1'>
+            <Button variant="primary" onClick={handlePrevious} className='me-1'>
               <Translate id="common.previous"/>
             </Button>
           )}
@@ -263,7 +263,7 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
           )}
         </div>
         <div>
-          {!hasMandatoryQuestion && <Button variant="primary" onClick={handleSkipSurvey} className='mr-1'>
+          {!hasMandatoryQuestion && <Button variant="primary" onClick={handleSkipSurvey} className='me-1'>
             <Translate id="common.skip"/>
           </Button>
           }

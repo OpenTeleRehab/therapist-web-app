@@ -6,14 +6,14 @@ import PropTypes from 'prop-types';
 const EnabledStatus = ({ enabled }) => {
   if (enabled) {
     return (
-      <Badge pill variant="success">
+      <Badge pill bg="success">
         <Translate id="common.active"/>
       </Badge>
     );
   }
 
   return (
-    <Badge pill variant="light">
+    <Badge pill bg="light">
       <Translate id="common.inactive"/>
     </Badge>
   );

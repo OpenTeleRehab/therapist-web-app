@@ -10,7 +10,7 @@ const ToggleButton = ({ onToggle, buttonRef }) => (
     onClick={onToggle}
     ref={buttonRef}
   >
-    <MdViewColumn size={22} className="mr-1" />
+    <MdViewColumn size={22} className="me-1" />
     <Translate id="common.columns" />
   </Button>
 );

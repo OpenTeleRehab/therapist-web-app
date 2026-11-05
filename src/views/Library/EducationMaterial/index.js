@@ -10,6 +10,7 @@ import {
   OverlayTrigger,
   Accordion
 } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BsCaretDownFill,
@@ -39,7 +40,7 @@ import {
   DeleteAction
 } from 'components/ActionIcons';
 import * as ROUTES from 'variables/routes';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Dialog from 'components/Dialog';
 
 import Select from 'react-select';
@@ -50,7 +51,7 @@ import { TranslateAction } from '../../../components/ActionIcons/TranslateAction
 
 const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allowCreateContent, onSectionChange, selectedMaterials, isShowPreviewList }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
   const { loading, educationMaterials, filters, totalCount } = useSelector(state => state.educationMaterial);
   const { categoryTreeData } = useSelector((state) => state.category);
@@ -155,11 +156,11 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
   };
 
   const handleEdit = (id) => {
-    history.push(ROUTES.EDUCATION_MATERIAL_EDIT.replace(':id', id));
+    navigate(ROUTES.EDUCATION_MATERIAL_EDIT.replace(':id', id));
   };
 
   const handleCopy = (id) => {
-    history.push(ROUTES.EDUCATION_MATERIAL_COPY.replace(':id', id));
+    navigate(ROUTES.EDUCATION_MATERIAL_COPY.replace(':id', id));
   };
 
   const handleDelete = (id) => {
@@ -181,7 +182,7 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
   };
 
   const handleTranslate = (id) => {
-    history.push(ROUTES.EDUCATION_MATERIAL_TRANSLATE.replace(':id', id).replace(':lang', language));
+    navigate(ROUTES.EDUCATION_MATERIAL_TRANSLATE.replace(':id', id).replace(':lang', language));
   };
 
   const customSelectStyles = {
@@ -210,9 +211,8 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
               />
             </Card.Header>
             <Card.Body>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Check
-                  custom
                   type="checkbox"
                   name="favorites_only"
                   label={translate('library.show_favorites_only')}
@@ -221,7 +221,6 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
                 />
                 {keycloak.hasRealmRole(USER_ROLES.MANAGE_EDUCATION_MATERIAL) && (
                   <Form.Check
-                    custom
                     type="checkbox"
                     name="my_contents_only"
                     className="mt-3"
@@ -231,7 +230,7 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
                   />
                 )}
               </Form.Group>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -247,15 +246,15 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
                 {
                   categoryTreeData.map(category => (
                     <Card className="mb-3 rounded" key={category.value}>
-                      <Accordion.Toggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
-                        <span className="text-truncate pr-2">{category.label}</span>
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
+                      <AccordionToggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
+                        <span className="text-truncate pe-2">{category.label}</span>
+                        <div className="ms-auto text-nowrap">
+                          <span className="me-3">
                             {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
                           </span>
                           <ContextAwareToggle eventKey={category.value} />
                         </div>
-                      </Accordion.Toggle>
+                      </AccordionToggle>
                       <Accordion.Collapse eventKey={category.value}>
                         <Card.Body>
                           <CheckboxTree
@@ -301,17 +300,16 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
                             : <FavoriteAction onClick={() => handleSwitchFavorite(material.id, 1, CATEGORY_TYPES.MATERIAL)} />
                           }
                         </div>
-                        <div className="ml-2">
+                        <div className="ms-2">
                           {profile.type === USER_GROUPS.THERAPIST && material.auto_translated && therapistId !== material.therapist_id && (
                             <TranslateAction onClick={() => handleTranslate(material.id)} />
                           )}
                         </div>
                         <Form.Check
-                          className="ml-auto"
+                          className="ms-auto"
                           type="checkbox"
                           checked={selectedMaterials.includes(material.id)}
                           onChange={(e) => onSectionChange(e.currentTarget.checked, material.id)}
-                          custom={true}
                           id={`material-${material.id}`}
                           label={`material-${material.id}`}
                         />
@@ -337,7 +335,7 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
                               material.title.length <= 50
                                 ? <h5 className="card-title">
                                   {therapistId === material.therapist_id && (
-                                    <BsPersonFill size={20} className="owner-btn mr-1 mb-1"/>
+                                    <BsPersonFill size={20} className="owner-btn me-1 mb-1"/>
                                   )}
                                   { material.title }
                                 </h5>
@@ -347,7 +345,7 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
                                   >
                                     <h5 className="card-title">
                                       {therapistId === material.therapist_id && (
-                                        <BsPersonFill size={20} className="owner-btn mr-1 mb-1"/>
+                                        <BsPersonFill size={20} className="owner-btn me-1 mb-1"/>
                                       )}
                                       { material.title }
                                     </h5>
@@ -363,7 +361,7 @@ const EducationMaterial = ({ translate, handleSwitchFavorite, therapistId, allow
                       <div className="d-flex justify-content-end">
                         {therapistId === material.therapist_id && (
                           <div className="delete-btn">
-                            <DeleteAction className="ml-1" onClick={() => handleDelete(material.id)} />
+                            <DeleteAction className="ms-1" onClick={() => handleDelete(material.id)} />
                           </div>
                         )}
                       </div>

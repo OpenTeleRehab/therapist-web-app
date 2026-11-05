@@ -30,12 +30,12 @@ const Profile = ({ translate }) => {
 
       <Nav variant="tabs" activeKey={view}>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.PROFILE} eventKey={VIEW_PROFILE}>
+          <Nav.Link as={Link} to={ROUTES.PROFILE} replace eventKey={VIEW_PROFILE}>
             {translate('profile.information')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.PROFILE_PASSWORD} eventKey={VIEW_PASSWORD}>
+          <Nav.Link as={Link} to={ROUTES.PROFILE_PASSWORD} replace eventKey={VIEW_PASSWORD}>
             {translate('profile.password')}
           </Nav.Link>
         </Nav.Item>

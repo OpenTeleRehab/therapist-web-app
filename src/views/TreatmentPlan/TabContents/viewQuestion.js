@@ -5,6 +5,7 @@ import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
 import 'react-phone-input-2/lib/style.css';
 import { Accordion, AccordionContext, Badge, Card, Form } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import _ from 'lodash';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 
@@ -27,24 +28,24 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
       cancelLabel={translate('common.close')}
     >
       <div className="d-flex flex-column mb-2">
-        <span className="font-weight-bold">{translate('questionnaire.description')}</span>
+        <span className="fw-bold">{translate('questionnaire.description')}</span>
         <span>{questionnaire.description}</span>
       </div>
       <div className="d-flex flex-column mb-3">
-        <span className="font-weight-bold">{translate('questionnaire.number_of_question')}</span>
+        <span className="fw-bold">{translate('questionnaire.number_of_question')}</span>
         <span>{questionnaire.questions.length}</span>
       </div>
       <div className="d-flex flex-column mb-3">
-        <span className="font-weight-bold">{translate('questionnaire.total_score')}</span>
+        <span className="fw-bold">{translate('questionnaire.total_score')}</span>
         <span>{questionnaire.score}</span>
       </div>
       {questionnaire.questions.map((question, index) => (
         <Accordion key={index}>
           <Card className="mb-3 question-card">
-            <Accordion.Toggle as={Card.Header} eventKey={index + 1} className="card-header d-flex justify-content-between">
-              <h6>{translate('questionnaire.question_number', { number: index + 1 })}</h6>
+            <AccordionToggle as={Card.Header} eventKey={index + 1} className="card-header d-flex justify-content-between align-items-center">
+              <h6 className="mb-0">{translate('questionnaire.question_number', { number: index + 1 })}</h6>
               <ContextAwareToggle eventKey={index + 1} />
-            </Accordion.Toggle>
+            </AccordionToggle>
             <Accordion.Collapse eventKey={index + 1}>
               <Card.Body>
                 { question.file &&
@@ -64,7 +65,7 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
                               <>
                                 {answer.description}
                                 {answer.value && (
-                                  <Badge className="ml-2" pill variant="warning">{translate('question.answer_value')}: {answer.value}</Badge>
+                                  <Badge className="ms-2" pill bg="warning">{translate('question.answer_value')}: {answer.value}</Badge>
                                 )}
                               </>
                             }
@@ -86,7 +87,7 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
                               <>
                                 {answer.description}
                                 {answer.value && (
-                                  <Badge className="ml-2" pill variant="warning">{translate('question.answer_value')}: {answer.value}</Badge>
+                                  <Badge className="ms-2" pill bg="warning">{translate('question.answer_value')}: {answer.value}</Badge>
                                 )}
                               </>
                             }
@@ -100,8 +101,8 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
                   }
                   {
                     question.type === 'open-text' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
+                      <div className="ms-1">
+                        <Form.Group className="mb-3" controlId='formValue'>
                           <Form.Control
                             disabled
                             as="textarea"
@@ -113,8 +114,8 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
                   }
                   {
                     question.type === 'open-number' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
+                      <div className="ms-1">
+                        <Form.Group className="mb-3" controlId='formValue'>
                           <Form.Control
                             disabled
                             type="number"
@@ -124,10 +125,10 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
                         {question.answers.map((answer, index) => (
                           <div key={index}>
                             {answer.value && (
-                              <Badge pill variant="warning">{translate('question.answer_value')}: {answer.value}</Badge>
+                              <Badge pill bg="warning">{translate('question.answer_value')}: {answer.value}</Badge>
                             )}
                             {answer.threshold && (
-                              <Badge className="ml-1" pill variant="danger">{translate('question.answer_threshold')}: {answer.threshold}</Badge>
+                              <Badge className="ms-1" pill bg="danger">{translate('question.answer_threshold')}: {answer.threshold}</Badge>
                             )}
                           </div>
                         ))}
@@ -154,13 +155,14 @@ ViewQuestion.propTypes = {
 export default ViewQuestion;
 
 const ContextAwareToggle = ({ eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
+  const { activeEventKey: currentEventKey } = useContext(AccordionContext);
 
-  if (currentEventKey === eventKey) {
-    return <BsChevronDown className="ml-auto" />;
+  // Toggles pass numeric keys while callers pass strings here, so compare as strings.
+  if (currentEventKey != null && String(currentEventKey) === String(eventKey)) {
+    return <BsChevronDown className="ms-auto" />;
   }
 
-  return <BsChevronRight className="ml-auto" />;
+  return <BsChevronRight className="ms-auto" />;
 };
 
 ContextAwareToggle.propTypes = {

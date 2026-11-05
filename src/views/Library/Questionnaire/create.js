@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row, Accordion, Card } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useHistory, useParams, useRouteMatch } from 'react-router-dom';
+import { Link, useNavigate, useParams, useMatch } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   createQuestionnaire,
@@ -30,10 +31,10 @@ import Dialog from '../../../components/Dialog';
 
 const CreateQuestionnaire = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id, lang } = useParams();
-  const isCopy = useRouteMatch(ROUTES.QUESTIONNAIRE_COPY);
-  const isTranslate = useRouteMatch(ROUTES.QUESTIONNAIRE_TRANSLATE);
+  const isCopy = useMatch(ROUTES.QUESTIONNAIRE_COPY);
+  const isTranslate = useMatch(ROUTES.QUESTIONNAIRE_TRANSLATE);
 
   const { languages } = useSelector(state => state.language);
   const { questionnaire, filters } = useSelector(state => state.questionnaire);
@@ -192,7 +193,7 @@ const CreateQuestionnaire = ({ translate }) => {
         dispatch(updateQuestionnaire(id, { ...formFields, categories: serializedSelectedCats, lang: language, questions, therapist_id: therapistId }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.LIBRARY_QUESTIONNAIRE);
+              navigate(ROUTES.LIBRARY_QUESTIONNAIRE);
             }
             setIsLoading(false);
           });
@@ -200,7 +201,7 @@ const CreateQuestionnaire = ({ translate }) => {
         if (isTranslate) {
           dispatch(translateQuestionnaire({ ...formFields, lang: language, id, therapist_id: therapistId, questions })).then(result => {
             if (result) {
-              history.push(ROUTES.LIBRARY_QUESTIONNAIRE);
+              navigate(ROUTES.LIBRARY_QUESTIONNAIRE);
             }
             setIsLoading(false);
           });
@@ -214,7 +215,7 @@ const CreateQuestionnaire = ({ translate }) => {
             copy_id: isCopy ? id : ''
           })).then(result => {
             if (result) {
-              history.push(ROUTES.LIBRARY_QUESTIONNAIRE);
+              navigate(ROUTES.LIBRARY_QUESTIONNAIRE);
             }
             setIsLoading(false);
           });
@@ -288,9 +289,9 @@ const CreateQuestionnaire = ({ translate }) => {
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Row>
           <Col sm={6} xl={6}>
-            <Form.Group controlId="formTitle">
+            <Form.Group className="mb-3" controlId="formTitle">
               <Form.Label>{translate('questionnaire.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 name="title"
                 onChange={handleChange}
@@ -305,7 +306,7 @@ const CreateQuestionnaire = ({ translate }) => {
             </Form.Group>
           </Col>
           <Col sm={6} xl={5}>
-            <Form.Group controlId="formLanguage">
+            <Form.Group className="mb-3" controlId="formLanguage">
               <Form.Label>{translate('common.show_language.version')}</Form.Label>
               <Select
                 isDisabled={!id || isTranslate}
@@ -322,7 +323,7 @@ const CreateQuestionnaire = ({ translate }) => {
         </Row>
         <Row>
           <Col sm={12} xl={11}>
-            <Form.Group controlId={'formDescription'}>
+            <Form.Group className="mb-3" controlId={'formDescription'}>
               <Form.Label>{translate('questionnaire.description')}</Form.Label>
               <Form.Control
                 name="description"
@@ -340,15 +341,15 @@ const CreateQuestionnaire = ({ translate }) => {
               {
                 categoryTreeData.map((category, index) => (
                   <Card key={index}>
-                    <Accordion.Toggle eventKey={index + 1} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslate}>
+                    <AccordionToggle eventKey={index + 1} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslate}>
                       {category.label}
-                      <div className="ml-auto">
-                        <span className="mr-3">
+                      <div className="ms-auto">
+                        <span className="me-3">
                           {selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')}
                         </span>
                         <ContextAwareToggle eventKey={index + 1} />
                       </div>
-                    </Accordion.Toggle>
+                    </AccordionToggle>
                     <Accordion.Collapse eventKey={!isTranslate ? index + 1 : ''}>
                       <Card.Body>
                         <CheckboxTree
@@ -376,7 +377,7 @@ const CreateQuestionnaire = ({ translate }) => {
         </Row>
         <Row>
           <Col sm={3} xs={3}>
-            <Form.Group controlId="formIncludeAtTheStart">
+            <Form.Group className="mb-3" controlId="formIncludeAtTheStart">
               <Form.Check
                 name="include_at_the_start"
                 onChange={handleCheck}
@@ -389,7 +390,7 @@ const CreateQuestionnaire = ({ translate }) => {
         </Row>
         <Row>
           <Col sm={3} xs={3}>
-            <Form.Group controlId="formIncludeAtTheEnd">
+            <Form.Group className="mb-3" controlId="formIncludeAtTheEnd">
               <Form.Check
                 name="include_at_the_end"
                 onChange={handleCheck}
@@ -432,7 +433,7 @@ const CreateQuestionnaire = ({ translate }) => {
                     {translate('common.save')}
                   </Button>
                   <Button
-                    className="ml-2"
+                    className="ms-2"
                     variant="outline-dark"
                     as={Link}
                     to={ROUTES.LIBRARY_QUESTIONNAIRE}
@@ -453,7 +454,7 @@ const CreateQuestionnaire = ({ translate }) => {
                     {translate('common.save')}
                   </Button>
                   <Button
-                    className="ml-2"
+                    className="ms-2"
                     variant="outline-dark"
                     as={Link}
                     to={ROUTES.LIBRARY_QUESTIONNAIRE}

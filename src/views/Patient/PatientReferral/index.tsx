@@ -98,7 +98,7 @@ const PatientReferralList = () => {
           <Button
             size="sm"
             variant='danger'
-            className='ml-1 d-flex justify-content-center align-items-center'
+            className='ms-1 d-flex justify-content-center align-items-center'
             onClick={() => handleDecline(ra.id)}
           >
             <IoClose size={18} /> {t('common.declined')}

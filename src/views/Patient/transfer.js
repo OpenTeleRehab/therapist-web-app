@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Form, Col } from 'react-bootstrap';
+import { Form, Col, Row } from 'react-bootstrap';
 
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
@@ -102,8 +102,8 @@ const TransferPatient = ({ show, patientId, handleClose }) => {
       confirmLabel={translate('common.save')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formTherapist">
+        <Row className="gx-2">
+          <Form.Group className="mb-3" as={Col} controlId="formTherapist">
             <Form.Label>{translate('therapist')}</Form.Label>
             <Select
               placeholder={translate('placeholder.therapist')}
@@ -120,7 +120,7 @@ const TransferPatient = ({ show, patientId, handleClose }) => {
               {translate('error.therapist')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

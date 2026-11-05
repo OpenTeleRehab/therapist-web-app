@@ -7,7 +7,7 @@ import * as ROUTES from '../../../variables/routes';
 
 const BackButton = () => {
   return (
-    <Button className="ml-auto" variant="outline-primary" as={Link} to={ROUTES.PATIENT}>
+    <Button className="ms-auto" variant="outline-primary" as={Link} to={ROUTES.PATIENT}>
       <BsChevronLeft /> <Translate id="patient.back_to_list" />
     </Button>
   );

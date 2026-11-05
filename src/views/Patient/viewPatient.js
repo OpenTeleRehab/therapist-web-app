@@ -18,7 +18,7 @@ const ViewPatient = () => {
   const { patientId } = useParams();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
   const [view, setView] = useState(undefined);
   const patient = useSelector(state => state.patient.patient);
 
@@ -46,7 +46,7 @@ const ViewPatient = () => {
           <Nav.Item>
             <Nav.Link
               as={Link}
-              to={patientId}
+              to={pathname}
               eventKey={VIEW_TREATMENT_HISTORY}
             >
               {translate('treatment_plan.treatment_history')}

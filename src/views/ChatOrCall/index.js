@@ -8,7 +8,7 @@ import ChatRoomList from './Partials/ChatRoomList';
 import ChatPanel from './Partials/ChatPanel';
 import RocketchatContext from 'context/RocketchatContext';
 import { USER_STATUS } from 'variables/rocketchat';
-import { sendNewMessage, updateMessage } from '../../utils/rocketchat';
+import { sendNewMessage, updateMessage, loadMessagesInRoom } from '../../utils/rocketchat';
 import { generateHash } from '../../utils/general';
 import customColorScheme from '../../utils/customColorScheme';
 import _ from 'lodash';
@@ -38,6 +38,13 @@ const ChatOrCall = ({ translate }) => {
       dispatch(setIsOnChatPage(false));
     };
   }, [authToken, dispatch, therapist, countries]);
+
+  useEffect(() => {
+    // Messages for the selected room are not appended while away from this page, so reload them on return.
+    if (selectedRoom && therapist && chatSocket?.readyState === WebSocket.OPEN) {
+      loadMessagesInRoom(chatSocket, selectedRoom.rid, therapist.id);
+    }
+  }, [chatSocket]);
 
   const getTotalOnlineUsers = () => {
     const onlineStatus = chatRooms.filter(room => {
@@ -102,13 +109,13 @@ const ChatOrCall = ({ translate }) => {
         <Row className="row-bg">
           <Col lg={3} md={4} sm={12} className={`d-md-flex flex-column chat-sidebar-panel ${hideChatPanel ? 'd-flex' : 'd-none'}`}>
             <div className="chat-sidebar-header pb-1">
-              <h4 className="font-weight-bold mt-3 d-flex align-items-center">
+              <h4 className="fw-bold mt-3 d-flex align-items-center">
                 {translate('chat')}&nbsp;
-                <Badge variant="primary" className="d-flex align-items-center justify-content-center">
+                <Badge bg="primary" className="d-flex align-items-center justify-content-center">
                   {getTotalOnlineUsers()}
                 </Badge>
               </h4>
-              <Form.Group className="search-box-with-icon">
+              <Form.Group className="mb-3 search-box-with-icon">
                 <BsSearch className="search-icon" />
                 <Button
                   aria-label="Clear"

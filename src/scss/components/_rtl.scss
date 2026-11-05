@@ -1,12 +1,7 @@
 .rtl,
 [dir="rtl"] {
-	.float {
-		&-right {
-			float: left !important;
-		}
-		&-left {
-			float: right !important;
-		}
+	.main-nav .navbar-brand {
+		margin-right: 1rem;
 	}
 	.react-tel-input {
 		.form-control {
@@ -41,9 +36,40 @@
 			margin-right: 3px;
 		}
 	}
-	.library-preview-button,
-	.library-preview-wrapper {
+	.library-preview {
 		right: auto;
 		left: 0;
+
+		&-header {
+			text-align: left;
+
+			svg {
+				transform: scaleX(-1);
+			}
+		}
+
+		&.show .library-preview-header {
+			text-align: right;
+		}
+
+		&-body {
+			box-shadow: 2px 0 1px rgba(0, 0, 0, 0.2);
+		}
+	}
+	.search-box-with-icon {
+		.search-icon {
+			left: auto;
+			right: 10px;
+		}
+
+		.clear-btn {
+			right: auto;
+			left: 0;
+		}
+
+		.form-control {
+			padding-left: 50px;
+			padding-right: 35px;
+		}
 	}
 }

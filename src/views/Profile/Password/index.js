@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Form, Button, InputGroup } from 'react-bootstrap';
+import { Form, Button, InputGroup, Row } from 'react-bootstrap';
 import { getTranslate } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
-import { useHistory } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import * as ROUTES from 'variables/routes';
 import { updatePassword } from 'store/auth/actions';
 import validatePassword from '../../../utils/validatePassword';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
@@ -16,7 +17,8 @@ const Password = () => {
   const localize = useSelector((state) => state.localize);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const translate = getTranslate(localize);
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [formFields, setFormFields] = useState({
     current_password: '',
@@ -89,14 +91,23 @@ const Password = () => {
       dispatch(updatePassword(formFields))
         .then((result) => {
           if (result) {
-            history.goBack();
+            goBack();
           }
         });
     }
   };
 
+  // Go back where the user came from; fall back to the dashboard when there is no in-app history (e.g. after a reload).
+  const goBack = () => {
+    if (location.key !== 'default') {
+      navigate(-1);
+    } else {
+      navigate(ROUTES.DASHBOARD);
+    }
+  };
+
   const handleCancel = () => {
-    history.goBack();
+    goBack();
   };
 
   const handleFormSubmit = (e) => {
@@ -109,8 +120,8 @@ const Password = () => {
   return (
     <>
       <Form className="mt-4" onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row >
-          <Form.Group className="col-sm-4 md-4" controlId="formCurrentPassword">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formCurrentPassword">
             <Form.Label>{translate('profile.current_password')}</Form.Label>
             <InputGroup className="mb-3" hasValidation>
               <Form.Control
@@ -119,23 +130,22 @@ const Password = () => {
                 onChange={handleChange}
                 isInvalid={passwordError}
               />
-              <InputGroup.Append className="show-hide-password-btn">
-                <Button
-                  variant="light"
-                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  onKeyPress={(event) => event.key === 'Enter' && setShowCurrentPassword(!showCurrentPassword)}
-                >
-                  {showCurrentPassword ? <FaEyeSlash size={20} /> : <FaEye size={20}/>}
-                </Button>
-              </InputGroup.Append>
+              <Button
+                className="show-hide-password-btn"
+                variant="light"
+                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                onKeyPress={(event) => event.key === 'Enter' && setShowCurrentPassword(!showCurrentPassword)}
+              >
+                {showCurrentPassword ? <FaEyeSlash size={20} /> : <FaEye size={20}/>}
+              </Button>
               <Form.Control.Feedback type="invalid">
                 {translate('error.current_password')}
               </Form.Control.Feedback>
             </InputGroup>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formNewPassword">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formNewPassword">
             <Form.Label>{translate('profile.new_password')}</Form.Label>
             <InputGroup className="mb-3" hasValidation>
               <Form.Control
@@ -144,15 +154,14 @@ const Password = () => {
                 onChange={handleChange}
                 isInvalid={newPasswordError || newPasswordValidationError || newPasswordValidationExist}
               />
-              <InputGroup.Append className="show-hide-password-btn">
-                <Button
-                  variant="light"
-                  onClick={() => setShowNewPassword(!showNewPassword)}
-                  onKeyPress={(event) => event.key === 'Enter' && setShowNewPassword(!showNewPassword)}
-                >
-                  {showNewPassword ? <FaEyeSlash size={20} /> : <FaEye size={20}/>}
-                </Button>
-              </InputGroup.Append>
+              <Button
+                className="show-hide-password-btn"
+                variant="light"
+                onClick={() => setShowNewPassword(!showNewPassword)}
+                onKeyPress={(event) => event.key === 'Enter' && setShowNewPassword(!showNewPassword)}
+              >
+                {showNewPassword ? <FaEyeSlash size={20} /> : <FaEye size={20}/>}
+              </Button>
               <Form.Control.Feedback type="invalid">
                 {newPasswordError && translate('error.new_password')}
                 {newPasswordValidationError && translate('error.new_password_validation', { passwordLength })}
@@ -160,9 +169,9 @@ const Password = () => {
               </Form.Control.Feedback>
             </InputGroup>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formConfirmNewPassword">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formConfirmNewPassword">
             <Form.Label>{translate('profile.confirm_new_password')}</Form.Label>
             <InputGroup className="mb-3" hasValidation>
               <Form.Control
@@ -171,24 +180,23 @@ const Password = () => {
                 onChange={handleChange}
                 isInvalid={confirmPasswordError || confirmPasswordNotMatchError }
               />
-              <InputGroup.Append className="show-hide-password-btn">
-                <Button
-                  variant="light"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  onKeyPress={(event) => event.key === 'Enter' && setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? <FaEyeSlash size={20} /> : <FaEye size={20}/>}
-                </Button>
-              </InputGroup.Append>
+              <Button
+                className="show-hide-password-btn"
+                variant="light"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                onKeyPress={(event) => event.key === 'Enter' && setShowConfirmPassword(!showConfirmPassword)}
+              >
+                {showConfirmPassword ? <FaEyeSlash size={20} /> : <FaEye size={20}/>}
+              </Button>
               <Form.Control.Feedback type="invalid">
                 {confirmPasswordError && translate('error.confirm_password')}
                 {confirmPasswordNotMatchError && translate('error.confirm_password_not_match')}
               </Form.Control.Feedback>
             </InputGroup>
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
+        <div className="d-flex">
           <Button
             onClick={handleSave}
             disabled={!formFields.current_password && !formFields.new_password && !formFields.confirm_password}
@@ -196,13 +204,13 @@ const Password = () => {
             {translate('common.save')}
           </Button>
           <Button
-            className="ml-2"
+            className="ms-2"
             variant="outline-dark"
             onClick={handleCancel}
           >
             {translate('common.cancel')}
           </Button>
-        </Form.Row>
+        </div>
       </Form>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>

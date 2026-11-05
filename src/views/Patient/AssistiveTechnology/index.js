@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { getTranslate, Translate } from 'react-localize-redux';
 import { FaNotesMedical } from 'react-icons/fa';
-import { Button, Col, Form } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import Select from 'react-select';
 import TimeKeeper from 'react-timekeeper';
 import moment from 'moment/moment';
@@ -28,6 +28,7 @@ import Datetime from '../../../components/DateTime';
 import CustomTable from 'components/Table';
 import Dialog from 'components/Dialog';
 import BackButton from '../Partials/backButton';
+import { APPOINTMENT_TYPE } from 'variables/appointmentType';
 import settings from '../../../settings';
 import scssColors from '../../../scss/custom.scss';
 
@@ -53,7 +54,7 @@ const AssistiveTechnologyHistory = () => {
 
   const defaultHiddenColumnNames = ['follow_up_date'];
 
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [searchValue, setSearchValue] = useState('');
@@ -65,6 +66,7 @@ const AssistiveTechnologyHistory = () => {
   const [showFollowUpAppointment, setShowFollowUpAppointment] = useState(false);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [appointmentType, setAppointmentType] = useState(APPOINTMENT_TYPE.ONLINE);
   const [formattedFrom, setFormattedFrom] = useState('');
   const [formattedTo, setFormattedTo] = useState('');
   const [followUpDate, setFollowUpDate] = useState('');
@@ -245,6 +247,7 @@ const AssistiveTechnologyHistory = () => {
     if (patientAssistiveTechnology.appointment) {
       setFrom(moment.utc(patientAssistiveTechnology.appointment.start_date).local());
       setTo(moment.utc(patientAssistiveTechnology.appointment.end_date).local());
+      setAppointmentType(patientAssistiveTechnology.appointment.type || APPOINTMENT_TYPE.ONLINE);
     }
     setShow(true);
   };
@@ -265,6 +268,7 @@ const AssistiveTechnologyHistory = () => {
     });
     setFrom('');
     setTo('');
+    setAppointmentType(APPOINTMENT_TYPE.ONLINE);
     setProvisionDate('');
     setFollowUpDate('');
     setShowToTime(false);
@@ -346,12 +350,14 @@ const AssistiveTechnologyHistory = () => {
 
   const handleSubmit = () => {
     const formattedDate = moment(followUpDate, 'DD/MM/YYYY').format(settings.date_format);
+    const hasFollowUp = showFollowUpAppointment && followUpDate;
     const data = {
       ...formFields,
       provisionDate: moment(provisionDate, 'DD/MM/YYYY').locale('en').format('YYYY-MM-DD'),
-      followUpDate: followUpDate ? moment(followUpDate, 'DD/MM/YYYY').locale('en').format('YYYY-MM-DD') : '',
-      appointmentFrom: followUpDate ? moment(formattedDate + ' ' + formattedFrom, settings.date_format + ' hh:mm A').utc().locale('en').format('YYYY-MM-DD HH:mm:ss') : '',
-      appointmentTo: followUpDate ? moment(formattedDate + ' ' + formattedTo, settings.date_format + ' hh:mm A').utc().locale('en').format('YYYY-MM-DD HH:mm:ss') : ''
+      followUpDate: hasFollowUp ? moment(followUpDate, 'DD/MM/YYYY').locale('en').format('YYYY-MM-DD') : '',
+      appointmentFrom: hasFollowUp ? moment(formattedDate + ' ' + formattedFrom, settings.date_format + ' hh:mm A').utc().locale('en').format('YYYY-MM-DD HH:mm:ss') : '',
+      appointmentType,
+      appointmentTo: hasFollowUp ? moment(formattedDate + ' ' + formattedTo, settings.date_format + ' hh:mm A').utc().locale('en').format('YYYY-MM-DD HH:mm:ss') : ''
     };
 
     if (editId) {
@@ -386,6 +392,20 @@ const AssistiveTechnologyHistory = () => {
     }
   };
 
+  const handleFromTextChange = (value) => {
+    setFormattedFrom(value);
+    if (!value) {
+      setFrom('');
+    }
+  };
+
+  const handleToTextChange = (value) => {
+    setFormattedTo(value);
+    if (!value) {
+      setTo('');
+    }
+  };
+
   const handleFromChange = (value) => {
     moment.locale('en');
     setTimeTo(moment(value.formatted12, 'hh:mm a').locale('en').add(15, 'minutes').format('hh:mm a'));
@@ -408,8 +428,8 @@ const AssistiveTechnologyHistory = () => {
       <div className="mt-4 d-flex">
         <h5>{translate('common.assistive_technology_history')}</h5>
         <BackButton />
-        <Button className="ml-3" onClick={handleAddAssistiveTechnology}>
-          <FaNotesMedical className="mr-1" />
+        <Button className="ms-3" onClick={handleAddAssistiveTechnology}>
+          <FaNotesMedical className="me-1" />
           <Translate id="patient.assistive_technology.add" />
         </Button>
       </div>
@@ -432,7 +452,7 @@ const AssistiveTechnologyHistory = () => {
               const action = (
                 <>
                   <EditAction disabled={item.therapist_id !== profile.id} onClick={() => handleEdit(item)} />
-                  <DeleteAction disabled={item.therapist_id !== profile.id} className="ml-1" onClick={() => handleDelete(item.id)} />
+                  <DeleteAction disabled={item.therapist_id !== profile.id} className="ms-1" onClick={() => handleDelete(item.id)} />
                 </>
               );
 
@@ -455,11 +475,11 @@ const AssistiveTechnologyHistory = () => {
           confirmLabel={editId ? translate('common.save') : translate('common.create')}
         >
           <Form onKeyPress={(e) => handleFormSubmit(e)}>
-            <Form.Group controlId="groupName">
+            <Form.Group className="mb-3" controlId="groupName">
               <Form.Label>
                 {translate('common.name')}
               </Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Select
                 className={errorAssistiveTechnology && 'is-invalid'}
                 placeholder={translate('placeholder.assistive_technology')}
@@ -478,11 +498,11 @@ const AssistiveTechnologyHistory = () => {
               )}
             </Form.Group>
 
-            <Form.Group controlId="groupProvisionDate">
-              <label htmlFor="provision-date">
+            <Form.Group className="mb-3" controlId="groupProvisionDate">
+              <label className="form-label" htmlFor="provision-date">
                 {translate('common.provision_date')}
               </label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Datetime
                 className={errorProvisionDate && 'is-invalid'}
                 inputProps={{
@@ -507,24 +527,52 @@ const AssistiveTechnologyHistory = () => {
               )}
             </Form.Group>
 
-            <Form.Group controlId="formShowFollowUpAppointment">
+            <Form.Group className="mb-3" controlId="formShowFollowUpAppointment">
               <Form.Check
                 name="showFollowUpAppointment"
                 onChange={handleCheck}
                 value={true}
                 checked={showFollowUpAppointment}
                 label={translate('patient.assistive_technology.create_follow_up_appointment')}
-                disabled={editId}
+                disabled={!!editId && !!_.find(patientAssistiveTechnologies, { id: editId })?.appointment}
               />
             </Form.Group>
 
             {showFollowUpAppointment && (
               <>
-                <Form.Group controlId="groupFollowUpDate">
-                  <label htmlFor="follow-up-date">
+                <Form.Group className="mb-3" controlId="appointmentType">
+                  <Form.Label>
+                    {translate('appointment.type')}
+                    <span className="text-dark ms-1">*</span>
+                  </Form.Label>
+
+                  <div className="d-flex" style={{ gap: 20 }}>
+                    <Form.Check
+                      name="appointmentType"
+                      type="radio"
+                      value={APPOINTMENT_TYPE.ONLINE}
+                      checked={appointmentType === APPOINTMENT_TYPE.ONLINE}
+                      onChange={() => setAppointmentType(APPOINTMENT_TYPE.ONLINE)}
+                      id="appointmentTypeOnline"
+                      label={translate('appointment.type.online')}
+                    />
+
+                    <Form.Check
+                      name="appointmentType"
+                      type="radio"
+                      value={APPOINTMENT_TYPE.IN_PERSON}
+                      checked={appointmentType === APPOINTMENT_TYPE.IN_PERSON}
+                      onChange={() => setAppointmentType(APPOINTMENT_TYPE.IN_PERSON)}
+                      id="appointmentTypeInPerson"
+                      label={translate('appointment.type.in_person')}
+                    />
+                  </div>
+                </Form.Group>
+                <Form.Group className="mb-3" controlId="groupFollowUpDate">
+                  <label className="form-label" htmlFor="follow-up-date">
                     {translate('common.follow_up_date')}
                   </label>
-                  <span className="text-dark ml-1">*</span>
+                  <span className="text-dark ms-1">*</span>
                   <Datetime
                     className={errorFollowUpDate && 'is-invalid'}
                     inputProps={{
@@ -548,15 +596,16 @@ const AssistiveTechnologyHistory = () => {
                     </Form.Control.Feedback>
                   )}
                 </Form.Group>
-                <Form.Group controlId="groupTime">
-                  <Form.Row>
+                <Form.Group className="mb-3" controlId="groupTime">
+                  <Row className="gx-2">
                     <Col>
-                      <label htmlFor="time-from">{translate('appointment.from')}</label>
-                      <span className="text-dark ml-1">*</span>
+                      <label className="form-label" htmlFor="time-from">{translate('appointment.from')}</label>
+                      <span className="text-dark ms-1">*</span>
                       <Form.Control
                         type="text"
                         name="from"
-                        defaultValue={formattedFrom}
+                        value={formattedFrom}
+                        onChange={(e) => handleFromTextChange(e.target.value)}
                         placeholder={translate('placeholder.time')}
                         onClick={() => [setShowFromTime(true), setShowToTime(false)]}
                       />
@@ -584,12 +633,13 @@ const AssistiveTechnologyHistory = () => {
                       }
                     </Col>
                     <Col>
-                      <label htmlFor="time-to">{translate('appointment.to')}</label>
-                      <span className="text-dark ml-1">*</span>
+                      <label className="form-label" htmlFor="time-to">{translate('appointment.to')}</label>
+                      <span className="text-dark ms-1">*</span>
                       <Form.Control
                         type="text"
                         name="to"
-                        defaultValue={formattedTo}
+                        value={formattedTo}
+                        onChange={(e) => handleToTextChange(e.target.value)}
                         placeholder={translate('placeholder.time')}
                         onClick={() => [setShowToTime(true), setShowFromTime(false)]}
                         disabled={typeof from !== 'object'}
@@ -617,7 +667,7 @@ const AssistiveTechnologyHistory = () => {
                         />
                       }
                     </Col>
-                  </Form.Row>
+                  </Row>
                 </Form.Group>
               </>
             )}

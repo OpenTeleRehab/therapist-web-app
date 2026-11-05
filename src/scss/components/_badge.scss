@@ -1,0 +1,6 @@
+// Bootstrap 5 always uses white badge text; Bootstrap 4 picked it by brightness.
+@each $color, $value in $theme-colors {
+	.badge.bg-#{$color} {
+		color: yiq-contrast($value);
+	}
+}

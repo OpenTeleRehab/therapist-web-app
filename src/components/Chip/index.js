@@ -3,12 +3,12 @@ import PropTypes from 'prop-types';
 import { Badge, Button } from 'react-bootstrap';
 import { BsX } from 'react-icons/bs';
 
-const Chip = ({ variant, label, onDelete }) => {
+const Chip = ({ variant = 'primary', label, onDelete }) => {
   return (
-    <Badge className="chip" pill variant={variant}>
+    <Badge className="chip" pill bg={variant}>
       {label}
-      <Button className="close chip-clear" onClick={onDelete}>
-        <BsX size={16}/>
+      <Button variant="light" className="chip-clear" onClick={onDelete}>
+        <BsX size={14}/>
       </Button>
     </Badge>
   );
@@ -18,10 +18,6 @@ Chip.propTypes = {
   variant: PropTypes.string,
   label: PropTypes.string,
   onDelete: PropTypes.func
-};
-
-Chip.defaultProps = {
-  variant: 'primary'
 };
 
 export default Chip;
