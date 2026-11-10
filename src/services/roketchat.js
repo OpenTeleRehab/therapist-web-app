@@ -58,19 +58,25 @@ const getSubscriptions = async (authUserId, authToken) => {
     });
 };
 
-const sendAttachmentMessage = (roomId, authUserId, authToken, attachment) => {
+// Two steps (rooms.upload was removed in Rocket.Chat 8): rooms.media stores the file as a temporary upload, then
+// rooms.mediaConfirm posts it with its caption. An unconfirmed upload is deleted by the server after 24 h.
+const sendAttachmentMessage = async (roomId, authUserId, authToken, attachment) => {
   const instance = createInstance(authUserId, authToken);
   const formData = new FormData();
-  formData.append('description', attachment.caption);
   formData.append('file', attachment.file);
-  return instance.post(`/rooms.upload/${roomId}`, formData)
-    .then(
-      res => {
-        return res.data;
-      }
-    ).catch(e => {
-      return e.response.data;
-    });
+
+  try {
+    const { data } = await instance.post(`/rooms.media/${roomId}`, formData);
+    const fileId = data.file && data.file._id;
+    if (!data.success || !fileId) {
+      return { ...data, success: false };
+    }
+
+    const res = await instance.post(`/rooms.mediaConfirm/${roomId}/${fileId}`, { description: attachment.caption });
+    return res.data;
+  } catch (e) {
+    return (e.response && e.response.data) || { success: false, error: e.message };
+  }
 };
 
 export const Rocketchat = {
