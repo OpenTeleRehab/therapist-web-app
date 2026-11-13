@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Form, Col } from 'react-bootstrap';
+import { Form, Col, Row } from 'react-bootstrap';
 import settings from 'settings';
 import Datetime from '../../../../components/DateTime';
 import moment from 'moment/moment';
@@ -185,7 +185,7 @@ const SmsToolbar = (props) => {
 
   return (
     <>
-      <Form.Group className='d-flex align-items-end chat-input-toolbar chat-message' style={{ minHeight: parentHeight }}>
+      <Form.Group className='mb-3 d-flex align-items-end chat-input-toolbar chat-message' style={{ minHeight: parentHeight }}>
         <div className='position-relative w-100'>
           <Form.Control
             name="sms.reminder.alert"
@@ -197,11 +197,11 @@ const SmsToolbar = (props) => {
             aria-label="Chat text"
             disabled="disabled"
           />
-          <Form.Group controlId="groupDateTime" className="mt-2">
-            <Form.Row>
+          <Form.Group controlId="groupDateTime" className="mb-3 mt-2">
+            <Row className="gx-2">
               <Col>
-                <label htmlFor="appointment-date">{translate('appointment.date')}</label>
-                <span className="text-dark ml-1">*</span>
+                <label className="form-label" htmlFor="appointment-date">{translate('appointment.date')}</label>
+                <span className="text-dark ms-1">*</span>
                 <Datetime
                   inputProps={{
                     id: 'appointment-date',
@@ -224,8 +224,8 @@ const SmsToolbar = (props) => {
                 )}
               </Col>
               <Col>
-                <label htmlFor="time-from">{translate('common.time')}</label>
-                <span className="text-dark ml-1">*</span>
+                <label className="form-label" htmlFor="time-from">{translate('common.time')}</label>
+                <span className="text-dark ms-1">*</span>
                 <Form.Control
                   type="text"
                   name="from"
@@ -257,12 +257,12 @@ const SmsToolbar = (props) => {
                   </Form.Control.Feedback>
                 )}
               </Col>
-            </Form.Row>
+            </Row>
           </Form.Group>
         </div>
       </Form.Group>
       <Form.Text className="text-muted form-text mt-2 d-flex">
-        <ImInfo size={20} /><span className="ml-2">{translate('therapist.sms.usage')}</span>
+        <ImInfo size={20} /><span className="ms-2">{translate('therapist.sms.usage')}</span>
       </Form.Text>
     </>
   );

@@ -73,28 +73,27 @@ const CreateTreatmentGoal = ({ show, editIndex, goals, setGoals, handleClose }) 
       confirmLabel={editIndex !== undefined ? translate('common.save') : translate('common.add')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formFrequency">
+        <Form.Group className="mb-3" controlId="formFrequency">
           <Form.Label>{translate('treatment_plan.goal.frequency')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
-          <Form.Control
+          <span className="text-dark ms-1">*</span>
+          <Form.Select
             name="frequency"
             onChange={handleChange}
             value={formFields.frequency}
             placeholder={translate('treatment_plan.goal.frequency.placeholder')}
             isInvalid={errorFrequency}
-            as="select"
           >
             <option value="">{translate('treatment_plan.goal.frequency.placeholder')}</option>
             <option value="weekly">{translate('treatment_plan.goal.frequency.option.weekly')}</option>
             <option value="daily">{translate('treatment_plan.goal.frequency.option.daily')}</option>
-          </Form.Control>
+          </Form.Select>
           <Form.Control.Feedback type="invalid">
             {translate('treatment_plan.goal.frequency.error')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Group controlId="formTitle">
+        <Form.Group className="mb-3" controlId="formTitle">
           <Form.Label>{translate('treatment_plan.goal.title')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="title"
             onChange={handleChange}

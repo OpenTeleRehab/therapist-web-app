@@ -8,9 +8,10 @@ import { useList } from 'hooks/useList';
 import useTranslate from 'hooks/useTranslate';
 import { ITransferRequest } from 'interfaces/ITransfer';
 import { useEffect, useMemo } from 'react';
-import { Button, Col, Form } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { END_POINTS } from 'variables/endPoint';
 import { getTransfers } from 'store/transfer/actions';
 
@@ -20,7 +21,7 @@ type PhcTransferProps = {
 
 const PhcTransfer = ({ patientId }: PhcTransferProps) => {
   const t: any = useTranslate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { profile } = useSelector((state: any) => state.auth);
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
@@ -69,7 +70,7 @@ const PhcTransfer = ({ patientId }: PhcTransferProps) => {
   return (
     <Form onSubmit={onSubmit}>
       <DialogBody>
-        <Form.Row>
+        <Row className="gx-2">
           <Select
             as={Col}
             control={control}
@@ -86,7 +87,7 @@ const PhcTransfer = ({ patientId }: PhcTransferProps) => {
               }
             }}
           />
-        </Form.Row>
+        </Row>
       </DialogBody>
       <DialogFooter>
         <Button variant="primary" type='submit'>

@@ -53,12 +53,14 @@ body {
 	gap: 0.5rem;
 
 	&-clear {
-		background-color: $light !important;
+		background-color: $white !important;
+		border: 0;
+		padding: 0;
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
+		width: 1.25rem;
+		height: 1.25rem;
 	}
 }
 
@@ -90,10 +92,8 @@ video {
 }
 
 //show and hide password
-.show-hide-password-btn {
-	button {
-		border-color: $gray-400;
-	}
+.btn.show-hide-password-btn {
+	border-color: $gray-400;
 }
 
 //appointment calendar
@@ -115,4 +115,9 @@ video {
 			min-width: 92px;
 		}
 	}
+}
+
+small,
+.small {
+	font-weight: $font-weight-normal;
 }

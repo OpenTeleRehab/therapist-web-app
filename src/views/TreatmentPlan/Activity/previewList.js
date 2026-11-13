@@ -37,7 +37,7 @@ const PreviewList = ({
 
   return (
     <Row>
-      <Col sm={5} md={4} lg={2} className={`library-preview pr-0 ${showPreview ? 'show' : ''}`}>
+      <Col sm={5} md={4} lg={2} className={`library-preview pe-0 ${showPreview ? 'show' : ''}`}>
         <div className="library-preview-header mt-3">
           <span className="icon">
             {showPreview

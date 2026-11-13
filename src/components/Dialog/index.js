@@ -8,14 +8,14 @@ const Dialog = (props) => {
     title,
     onConfirm,
     onCancel,
-    cancelLabel,
-    confirmLabel,
-    disabledConfirmButton,
+    cancelLabel = <Translate id="common.cancel"/>,
+    confirmLabel = <Translate id="common.create"/>,
+    disabledConfirmButton = false,
     children,
     onCopy,
     onEdit,
-    copyLabel,
-    editLabel,
+    copyLabel = <Translate id="common.copy"/>,
+    editLabel = <Translate id="common.edit"/>,
     ...rest
   } = props;
 
@@ -72,14 +72,6 @@ Dialog.propTypes = {
   copyLabel: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   editLabel: PropTypes.oneOfType([PropTypes.string, PropTypes.node])
 
-};
-
-Dialog.defaultProps = {
-  confirmLabel: <Translate id="common.create"/>,
-  cancelLabel: <Translate id="common.cancel"/>,
-  copyLabel: <Translate id="common.copy"/>,
-  editLabel: <Translate id="common.edit"/>,
-  disabledConfirmButton: false
 };
 
 export default Dialog;

@@ -57,7 +57,6 @@ const Guidance = () => {
       </Modal.Body>
       <Modal.Footer className="justify-content-between">
         <Form.Check
-          custom
           name="show_guidance"
           id="show-guidance"
           type="checkbox"
@@ -74,7 +73,7 @@ const Guidance = () => {
             <Translate id="common.guidance.prev"/>
           </Button>
           <Button
-            className="ml-1"
+            className="ms-1"
             variant="primary"
             disabled={currentIndex + 1 === guidances.length}
             onClick={handleNextGuidance}
@@ -82,7 +81,7 @@ const Guidance = () => {
             <Translate id="common.guidance.next"/>
           </Button>
           <Button
-            className="ml-1"
+            className="ms-1"
             variant="outline-dark"
             onClick={handleCloseGuidance}
           >

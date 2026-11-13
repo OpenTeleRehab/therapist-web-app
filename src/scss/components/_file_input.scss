@@ -1,0 +1,61 @@
+.file-input {
+	position: relative;
+
+	.file-input-control {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 2;
+		width: 100%;
+		height: $input-height;
+		opacity: 0;
+		cursor: pointer;
+
+		&:disabled {
+			cursor: default;
+		}
+	}
+
+	.file-input-label {
+		position: relative;
+		height: $input-height;
+		padding-right: 5.5rem;
+		background-image: none;
+
+		&::after {
+			content: "Browse";
+			position: absolute;
+			top: 0;
+			right: 0;
+			bottom: 0;
+			padding: $input-padding-y $input-padding-x;
+			line-height: $input-line-height;
+			color: $input-color;
+			background-color: $input-group-addon-bg;
+			border-left: $input-border-width solid $input-border-color;
+			border-radius: 0 $input-border-radius $input-border-radius 0;
+		}
+	}
+
+	.file-input-control:focus ~ .file-input-label {
+		border-color: $input-focus-border-color;
+		box-shadow: $input-focus-box-shadow;
+	}
+
+	.file-input-control:disabled ~ .file-input-label {
+		background-color: $input-disabled-bg;
+	}
+}
+
+[dir="rtl"] .file-input .file-input-label {
+	padding-right: $input-padding-x;
+	padding-left: 5.5rem;
+
+	&::after {
+		right: auto;
+		left: 0;
+		border-left: 0;
+		border-right: $input-border-width solid $input-border-color;
+		border-radius: $input-border-radius 0 0 $input-border-radius;
+	}
+}

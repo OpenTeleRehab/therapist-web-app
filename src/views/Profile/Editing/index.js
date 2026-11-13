@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Col, Form } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import { getTranslate } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import * as ROUTES from 'variables/routes';
 import { updateProfile } from 'store/auth/actions';
 import { FaGlobe } from 'react-icons/fa';
 
@@ -23,7 +24,8 @@ const Edition = () => {
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const clinics = useSelector(state => state.clinic.clinics);
   const countries = useSelector(state => state.country.countries);
@@ -93,14 +95,23 @@ const Edition = () => {
       dispatch(updateProfile(profile.id, data))
         .then((result) => {
           if (result) {
-            history.goBack();
+            goBack();
           }
         });
     }
   };
 
+  // Go back where the user came from; fall back to the dashboard when there is no in-app history (e.g. after a reload).
+  const goBack = () => {
+    if (location.key !== 'default') {
+      navigate(-1);
+    } else {
+      navigate(ROUTES.DASHBOARD);
+    }
+  };
+
   const handleCancel = () => {
-    history.goBack();
+    goBack();
   };
 
   if (profile === undefined) {
@@ -132,10 +143,10 @@ const Edition = () => {
   return (
     <>
       <Form className="my-4" onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row>
-          <Form.Group className="col-sm-2 md-4" controlId="formLastName">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-2 md-4" controlId="formLastName">
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               onChange={handleChange}
@@ -147,9 +158,9 @@ const Edition = () => {
               {translate('error.last_name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group className="col-sm-2 md-4" controlId="formFirstName">
+          <Form.Group className="mb-3 col-sm-2 md-4" controlId="formFirstName">
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               onChange={handleChange}
@@ -161,18 +172,18 @@ const Edition = () => {
               {translate('error.first_name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formEmail">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formEmail">
             <Form.Label>{translate('common.email')}</Form.Label>
             <Form.Control name="email" disabled value={profile.email} />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formLanguage">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formLanguage">
             <Form.Label>
-              <FaGlobe className="mr-1" />
+              <FaGlobe className="me-1" />
               {translate('common.language')}
             </Form.Label>
             <Select
@@ -189,10 +200,10 @@ const Edition = () => {
               aria-label="Language"
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formProfession">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formProfession">
             <Form.Label>{translate('common.profession')}</Form.Label>
             <Select
               placeholder={translate('placeholder.profession')}
@@ -211,10 +222,10 @@ const Edition = () => {
               aria-label="Profession"
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
-          <Form.Group className="col-sm-4" controlId="formCountry">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4" controlId="formCountry">
             <Form.Label>{translate('common.country')}</Form.Label>
             <Form.Control
               disabled
@@ -223,10 +234,10 @@ const Edition = () => {
               type="text"
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
-          <Form.Group className="col-sm-4" controlId="formRegion">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4" controlId="formRegion">
             <Form.Label>{translate('common.region')}</Form.Label>
             <Form.Control
               disabled
@@ -235,10 +246,10 @@ const Edition = () => {
               type="text"
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
-          <Form.Group className="col-sm-4" controlId="formProvince">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4" controlId="formProvince">
             <Form.Label>{translate('common.province')}</Form.Label>
             <Form.Control
               disabled
@@ -247,11 +258,11 @@ const Edition = () => {
               type="text"
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
+        <Row className="gx-2">
           {profile?.type === USER_GROUPS.THERAPIST && (
-            <Form.Group className="col-sm-4" controlId="formClinic">
+            <Form.Group className="mb-3 col-sm-4" controlId="formClinic">
               <Form.Label>{translate('common.clinic')}</Form.Label>
               <Form.Control
                 disabled
@@ -263,7 +274,7 @@ const Edition = () => {
           )}
 
           {profile?.type === USER_GROUPS.PHC_WORKER && (
-            <Form.Group className="col-sm-4" controlId="formPhcService">
+            <Form.Group className="mb-3 col-sm-4" controlId="formPhcService">
               <Form.Label>{translate('common.phc_service')}</Form.Label>
               <Form.Control
                 disabled
@@ -273,12 +284,11 @@ const Edition = () => {
               />
             </Form.Group>
           )}
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formShowGuidance">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formShowGuidance">
             <Form.Check
-              custom
               checked={formFields.show_guidance}
               name="show_guidance"
               type="checkbox"
@@ -286,12 +296,11 @@ const Edition = () => {
               onChange={handleCheckBoxChange}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formNotifyEmail">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formNotifyEmail">
             <Form.Check
-              custom
               checked={formFields.notify_email}
               name="notify_email"
               type="checkbox"
@@ -299,20 +308,20 @@ const Edition = () => {
               onChange={handleCheckBoxChange}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
-        <Form.Row>
+        <div className="d-flex">
           <Button onClick={handleSave}>
             {translate('common.save')}
           </Button>
           <Button
-            className="ml-2"
+            className="ms-2"
             variant="outline-dark"
             onClick={handleCancel}
           >
             {translate('common.cancel')}
           </Button>
-        </Form.Row>
+        </div>
       </Form>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>

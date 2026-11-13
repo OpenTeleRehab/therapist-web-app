@@ -5,7 +5,7 @@ import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { Translate } from 'react-localize-redux';
 import { VscWarning } from 'react-icons/vsc';
 
-const CallingButton = ({ isVideo, children, ...props }) => {
+const CallingButton = ({ isVideo = false, children, ...props }) => {
   const [supportedDevice, setSupportedDevice] = useState(undefined);
 
   useEffect(() => {
@@ -65,10 +65,6 @@ const CallingButton = ({ isVideo, children, ...props }) => {
 CallingButton.propTypes = {
   isVideo: PropTypes.bool,
   children: PropTypes.node
-};
-
-CallingButton.defaultProps = {
-  isVideo: false
 };
 
 export default CallingButton;

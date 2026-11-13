@@ -12,6 +12,7 @@ import settings from 'settings';
 const INPUT_MIN_HEIGHT = 50;
 
 const InputToolbar = (props) => {
+  const { showAttachment = true } = props;
   const dispatch = useDispatch();
   const textAreaRef = useRef(null);
   const [parentHeight, setParentHeight] = useState(INPUT_MIN_HEIGHT);
@@ -123,8 +124,8 @@ const InputToolbar = (props) => {
 
   return (
     <>
-      <Form.Group className='d-flex align-items-end chat-input-toolbar' style={{ minHeight: parentHeight }}>
-        <div className={`position-relative ${props.showAttachment ? 'chat-composer' : 'w-100'}`}>
+      <Form.Group className='mb-3 d-flex align-items-end chat-input-toolbar' style={{ minHeight: parentHeight }}>
+        <div className={`position-relative ${showAttachment ? 'chat-composer' : 'w-100'}`}>
           <Form.Control
             name="chatText"
             value={text}
@@ -144,7 +145,7 @@ const InputToolbar = (props) => {
             </Button>
           )}
         </div>
-        {props.showAttachment && (
+        {showAttachment && (
           <Button as={Button} variant="light" className="chat-add-attachment-btn position-relative p-0" onKeyPress={(event) => event.key === 'Enter' && document.getElementById('file').click()}>
             <input
               type="file"
@@ -172,10 +173,6 @@ const InputToolbar = (props) => {
       )}
     </>
   );
-};
-
-InputToolbar.defaultProps = {
-  showAttachment: true
 };
 
 InputToolbar.propTypes = {

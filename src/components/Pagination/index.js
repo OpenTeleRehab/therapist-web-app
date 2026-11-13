@@ -7,7 +7,7 @@ import { Translate } from 'react-localize-redux';
 let recordStart = 0;
 let recordEnd = 0;
 
-const Pagination = ({ pageSize, totalCount, currentPage, setCurrentPage, pageSizes, setPageSize }) => {
+const Pagination = ({ pageSize = 10, totalCount = 0, currentPage = 1, setCurrentPage, pageSizes = [10, 20, 30, 40, 50], setPageSize }) => {
   currentPage = Math.max(1, currentPage);
 
   const handleClick = page => {
@@ -31,7 +31,7 @@ const Pagination = ({ pageSize, totalCount, currentPage, setCurrentPage, pageSiz
         />
       </span>
 
-      <div className="float-right mr-3 library-pagination">
+      <div className="float-end me-3 library-pagination">
         <ReactPaginate
           previousLabel={'⟨'}
           nextLabel={'⟩'}
@@ -46,15 +46,15 @@ const Pagination = ({ pageSize, totalCount, currentPage, setCurrentPage, pageSiz
         />
       </div>
 
-      <Form inline className="float-right mr-5">
-        <Form.Control as="select" value={pageSize} onChange={handlePageSizeChange}>
+      <Form className="float-end me-5 d-flex align-items-center">
+        <Form.Select className="w-auto" value={pageSize} onChange={handlePageSizeChange}>
           {
             pageSizes.map(size => (
               <option key={size} value={size}>{size}</option>
             ))
           }
-        </Form.Control>
-        <span className="ml-2">
+        </Form.Select>
+        <span className="ms-2">
           <Translate id="common.paginate.per_page" />
         </span>
       </Form>
@@ -69,13 +69,6 @@ Pagination.propTypes = {
   setCurrentPage: PropTypes.func,
   pageSizes: PropTypes.array,
   setPageSize: PropTypes.func
-};
-
-Pagination.defaultProps = {
-  totalCount: 0,
-  currentPage: 1,
-  pageSize: 10,
-  pageSizes: [10, 20, 30, 40, 50]
 };
 
 export default Pagination;

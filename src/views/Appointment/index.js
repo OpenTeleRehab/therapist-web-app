@@ -18,7 +18,7 @@ import { getLayoutDirection } from '../../utils/layoutDirection';
 import customColorScheme from '../../utils/customColorScheme';
 import { getAssistiveTechnologies } from 'store/assistiveTechnology/actions';
 import Chip from '../../components/Chip';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import queryString from 'query-string';
 import { getPatient } from '../../store/patient/actions';
 import * as ROUTES from '../../variables/routes';
@@ -32,7 +32,7 @@ const calendarLocales = [...allLocales, enLocale, kmLocale];
 
 const Appointment = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { search } = useLocation();
   const { appointmentsWithPatients } = useSelector((state) => state.appointment);
   const { languages } = useSelector(state => state.language);
@@ -270,7 +270,7 @@ const Appointment = ({ translate }) => {
             <Nav.Item>
               <Nav.Link eventKey="new">
                 {translate('appointment.new_requested')}
-                <Badge className="ml-1" variant="danger">
+                <Badge className="ms-1" bg="danger">
                   {
                     (appointmentsWithPatients.newAppointments?.length ?? 0) +
                     (appointments.newAppointments?.length ?? 0)
@@ -281,7 +281,7 @@ const Appointment = ({ translate }) => {
           </Nav>
 
           {patient && (
-            <Chip label={`${patient.first_name} ${patient.last_name}`} onDelete={() => history.push(ROUTES.APPOINTMENT)} />
+            <Chip label={`${patient.first_name} ${patient.last_name}`} onDelete={() => navigate(ROUTES.APPOINTMENT)} />
           )}
 
           <Tab.Content>

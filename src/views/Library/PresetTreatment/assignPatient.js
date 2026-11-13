@@ -3,7 +3,7 @@ import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
 import settings from 'settings';
 import Datetime from 'components/DateTime';
 import TreatmentGoal from 'views/TreatmentPlan/_Partials/Goal';
@@ -191,12 +191,11 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
       size="xl"
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row>
+        <Row className="gx-2">
           <Col md={12}>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('treatment_plan.choose_a_patient')}</Form.Label>
-              <Form.Control
-                as="select"
+              <Form.Select
                 name="patient_id"
                 onChange={handleChange}
                 value={formFields.patient_id}
@@ -207,7 +206,7 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
                     {patient.last_name} {patient.first_name}
                   </option>
                 ))}
-              </Form.Control>
+              </Form.Select>
               {errorPatient && (
                 <Form.Control.Feedback type="invalid" className="d-block">
                   {translate('error_message.treatment_plan_patient_required')}
@@ -216,9 +215,9 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
             </Form.Group>
           </Col>
           <Col md={12}>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('treatment_plan.health_condition_group')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Select
                 placeholder={translate('placeholder.health_condition_group')}
                 classNamePrefix="filter"
@@ -239,9 +238,9 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
             </Form.Group>
           </Col>
           <Col md={12}>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('treatment_plan.health_condition')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Select
                 isDisabled={!formFields.health_condition_group_id}
                 placeholder={translate('placeholder.health_condition')}
@@ -263,9 +262,9 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
             </Form.Group>
           </Col>
           <Col lg={12}>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('treatment_plan.name')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="text"
                 name="name"
@@ -280,10 +279,10 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
               </Form.Control.Feedback>
             </Form.Group>
           </Col>
-        </Form.Row>
-        <Form.Row>
+        </Row>
+        <Row className="gx-2">
           <Col lg={12}>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('treatment_plan.description')}</Form.Label>
               <Form.Control
                 as="textarea"
@@ -299,10 +298,10 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
           <Col lg={12} className="text-center">
             <TreatmentGoal goals={goals} setGoals={setGoals} />
           </Col>
-        </Form.Row>
-        <Form.Row>
+        </Row>
+        <Row className="gx-2">
           <Col lg={4}>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('common.start_date')}</Form.Label>
               <Datetime
                 inputProps={{
@@ -325,7 +324,7 @@ const AssignPatient = ({ show, handleClose, weeks, activities }) => {
               )}
             </Form.Group>
           </Col>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

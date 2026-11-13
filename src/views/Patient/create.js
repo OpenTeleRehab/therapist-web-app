@@ -1,5 +1,5 @@
-import React, { useContext, useState, useEffect } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Col, Form, Row } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import Chip from '../../components/Chip';
 import { useSelector, useDispatch } from 'react-redux';
@@ -8,7 +8,6 @@ import Datetime from 'components/DateTime';
 import PropTypes from 'prop-types';
 import settings from 'settings';
 import moment from 'moment';
-import RocketchatContext from 'context/RocketchatContext';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 
@@ -30,7 +29,7 @@ import { getRegionName } from 'utils/region';
 import { getProvinceName } from 'utils/province';
 import { getChatRooms } from 'utils/therapist';
 import AgeCalculation from 'utils/age';
-import { deleteChatRoom } from 'utils/rocketchat';
+import { Rocketchat } from 'services/roketchat';
 import { LOCATIONS } from 'variables/location';
 import _ from 'lodash';
 import { USER_GROUPS } from 'variables/user';
@@ -73,7 +72,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
   const [pendingTransfers, setPendingTransfers] = useState([]);
   const [locale, setLocale] = useState('en-us');
 
-  const chatSocket = useContext(RocketchatContext);
+  const { authToken, authUserId } = useSelector(state => state.rocketchat);
 
   const [formFields, setFormFields] = useState({
     first_name: '',
@@ -270,8 +269,12 @@ const CreatePatient = ({ show, handleClose, editId }) => {
     const transformE = [];
     const priority = { invited: 1, declined: 2 };
 
-    if (Array.isArray(e)) {
-      const filteredE = e.length ? _.filter(userOptions?.data || [], item => e.some(x => x.value === item.id)) : [];
+    const values = Array.isArray(e) ? e.map(x => x.value) : [];
+    // Only newly picked users become pending invites; accepted users stay in the select.
+    const newIds = values.filter(id => !_.includes(originalSecondaryTherapists, id));
+
+    if (newIds.length) {
+      const filteredE = _.filter(userOptions?.data || [], item => newIds.includes(item.id));
 
       if (filteredE.length) {
         _.forEach(filteredE, x => transformE.push({ therapist_id: x.id, status: 'invited', first_name: x.first_name, last_name: x.last_name }));
@@ -284,11 +287,11 @@ const CreatePatient = ({ show, handleClose, editId }) => {
       }
     }
 
-    setSelectedTherapists(prev =>
-      Array.isArray(e)
-        ? [...(Array.isArray(prev) ? prev : []), ...e.map(x => x.value)]
-        : prev
-    );
+    // The select shows only accepted users, so keep the pending invites and take the rest from its value.
+    setSelectedTherapists(prev => _.union(
+      (Array.isArray(prev) ? prev : []).filter(id => !_.includes(originalSecondaryTherapists, id)),
+      values
+    ));
 
     setPendingTransfers(prev =>
       _.chain([
@@ -383,7 +386,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
                     const fIndex = roomIds.findIndex(r => r.includes(patientChatUserId));
                     if (fIndex > -1) {
                       const chatRoomId = roomIds[fIndex];
-                      deleteChatRoom(chatSocket, chatRoomId, profile.id);
+                      Rocketchat.deleteRoom(chatRoomId, authUserId, authToken);
 
                       if (profile.type === USER_GROUPS.THERAPIST) {
                         therapistService.deleteTherapistChatRoomById(therapist, chatRoomId);
@@ -426,9 +429,9 @@ const CreatePatient = ({ show, handleClose, editId }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formPhone">
-          <label htmlFor="phone">{translate('common.phone')}</label>
-          <span className="text-dark ml-1">*</span>
+        <Form.Group className="mb-3" controlId="formPhone">
+          <label className="form-label" htmlFor="phone">{translate('common.phone')}</label>
+          <span className="text-dark ms-1">*</span>
           <PhoneInput
             inputProps={{
               id: 'phone'
@@ -447,8 +450,8 @@ const CreatePatient = ({ show, handleClose, editId }) => {
             {errorPhoneMessage}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formCountry">
+        <Row className="gx-2">
+          <Form.Group className="mb-3" as={Col} controlId="formCountry">
             <Form.Label>{translate('common.country')}</Form.Label>
             <Form.Control
               disabled
@@ -457,7 +460,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
               type="text"
             />
           </Form.Group>
-          <Form.Group as={Col} controlId="formRegion">
+          <Form.Group className="mb-3" as={Col} controlId="formRegion">
             <Form.Label>{translate('common.region')}</Form.Label>
             <Form.Control
               disabled
@@ -466,9 +469,9 @@ const CreatePatient = ({ show, handleClose, editId }) => {
               type="text"
             />
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formProvince">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3" as={Col} controlId="formProvince">
             <Form.Label>{translate('common.province')}</Form.Label>
             <Form.Control
               disabled
@@ -479,7 +482,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
           </Form.Group>
 
           {profile?.type === USER_GROUPS.THERAPIST && (
-            <Form.Group as={Col} controlId="formClinic">
+            <Form.Group className="mb-3" as={Col} controlId="formClinic">
               <Form.Label>{translate('common.clinic')}</Form.Label>
               <Form.Control
                 disabled
@@ -491,7 +494,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
           )}
 
           {profile?.type === USER_GROUPS.PHC_WORKER && (
-            <Form.Group as={Col} controlId="formPhcService">
+            <Form.Group className="mb-3" as={Col} controlId="formPhcService">
               <Form.Label>{translate('common.phc_service')}</Form.Label>
               <Form.Control
                 disabled
@@ -501,11 +504,11 @@ const CreatePatient = ({ show, handleClose, editId }) => {
               />
             </Form.Group>
           )}
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formGender">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3" as={Col} controlId="formGender">
             <Form.Label>{translate('common.gender')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Select
               classNamePrefix="filter"
               value={settings.genders.options.filter(option => option.value === formFields.gender)}
@@ -520,9 +523,9 @@ const CreatePatient = ({ show, handleClose, editId }) => {
               {translate('error.gender')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group as={Col} controlId="formDateOfBirth">
-            <label htmlFor="date-of-birth">{translate('common.dateOfBirth')}</label>
-            <span className="text-dark ml-1">*</span>
+          <Form.Group className="mb-3" as={Col} controlId="formDateOfBirth">
+            <label className="form-label" htmlFor="date-of-birth">{translate('common.dateOfBirth')}</label>
+            <span className="text-dark ms-1">*</span>
             <Datetime
               inputProps={{
                 id: 'date-of-birth',
@@ -551,11 +554,11 @@ const CreatePatient = ({ show, handleClose, editId }) => {
             )}
             <p className="mt-1">{translate('common.age')} {formFields.age}</p>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formLastName">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3" as={Col} controlId="formLastName">
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               onChange={handleChange}
@@ -568,9 +571,9 @@ const CreatePatient = ({ show, handleClose, editId }) => {
               {translate('error.last_name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group as={Col} controlId="formFirstName">
+          <Form.Group className="mb-3" as={Col} controlId="formFirstName">
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               onChange={handleChange}
@@ -583,10 +586,10 @@ const CreatePatient = ({ show, handleClose, editId }) => {
               {translate('error.first_name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Group controlId="formLocation">
+        </Row>
+        <Form.Group className="mb-3" controlId="formLocation">
           <Form.Label>{translate('common.location')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Select
             classNamePrefix="filter"
             value={LOCATIONS.filter(option => option.value === formFields.location)}
@@ -602,7 +605,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
           </Form.Control.Feedback>
         </Form.Group>
         {profile?.type === USER_GROUPS.PHC_WORKER && (
-          <Form.Group controlId="supplementary_phc_worker">
+          <Form.Group className="mb-3" controlId="supplementary_phc_worker">
             <Form.Label>{translate('common.supplementary_phc_worker')}</Form.Label>
             <Select
               isMulti
@@ -635,7 +638,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
         )}
 
         {profile?.type === USER_GROUPS.THERAPIST && (
-          <Form.Group controlId="secondary-therapist">
+          <Form.Group className="mb-3" controlId="secondary-therapist">
             <Form.Label>{translate('common.secondary_therapist')}</Form.Label>
             <Select
               isMulti
@@ -666,7 +669,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
             )}
           </Form.Group>
         )}
-        <Form.Group controlId="formNote">
+        <Form.Group className="mb-3" controlId="formNote">
           <Form.Label>{translate('common.note')}</Form.Label>
           <Form.Control
             name="note"

@@ -1,8 +1,8 @@
 .toast {
 	position: fixed;
 	z-index: $zindex-toast;
-	top: $grid-gutter-width / 2;
-	right: $grid-gutter-width / 2;
+	top: $grid-gutter-width * .5;
+	right: $grid-gutter-width * .5;
 	min-width: $toast-min-width;
 }
 
@@ -13,14 +13,14 @@
 
 .type-danger {
 	&.toast {
-		background-color: theme-color-level('danger', -10);
-		border: $toast-border-width solid theme-color('danger');
-		color: theme-color('danger');
+		background-color: tint-color($danger, 80%);
+		border: $toast-border-width solid $danger;
+		color: $danger;
 	}
 
 	.toast-header {
-		background-color: theme-color-level('danger', -10);
-		color: theme-color('danger');
+		background-color: tint-color($danger, 80%);
+		color: $danger;
 	}
 }
 

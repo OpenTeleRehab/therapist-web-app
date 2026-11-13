@@ -22,10 +22,11 @@ const login = (user, password) => {
     });
 };
 
-const getUserPresence = async (username, authUserId, authToken) => {
+// Users missing from the result are offline.
+const getUsersPresence = async (userIds, authUserId, authToken) => {
   const instance = createInstance(authUserId, authToken);
 
-  return instance.get(`/users.getPresence?username=${username}`)
+  return instance.get('users.presence', { params: { ids: userIds.join(',') } })
     .then(
       res => {
         return res.data;
@@ -35,10 +36,10 @@ const getUserPresence = async (username, authUserId, authToken) => {
     });
 };
 
-const getLastMessage = async (roomId, authUserId, authToken) => {
+const getRooms = async (authUserId, authToken) => {
   const instance = createInstance(authUserId, authToken);
 
-  return instance.get(`/im.history?roomId=${roomId}&count=1`)
+  return instance.get('rooms.get')
     .then(
       res => {
         return res.data;
@@ -79,10 +80,21 @@ const sendAttachmentMessage = async (roomId, authUserId, authToken, attachment) 
   }
 };
 
+const deleteRoom = (roomId, authUserId, authToken) => {
+  const instance = createInstance(authUserId, authToken);
+  return instance.post('rooms.delete', { roomId })
+    .then(res => {
+      return res.data;
+    }).catch(e => {
+      return e.response.data;
+    });
+};
+
 export const Rocketchat = {
   login,
-  getUserPresence,
-  getLastMessage,
+  getUsersPresence,
+  getRooms,
   getSubscriptions,
-  sendAttachmentMessage
+  sendAttachmentMessage,
+  deleteRoom
 };

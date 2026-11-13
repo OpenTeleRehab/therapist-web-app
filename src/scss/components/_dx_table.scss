@@ -2,19 +2,23 @@
 	overflow: visible;
 }
 
+.table.dx-g-bs4-table {
+	margin-bottom: 0;
+}
+
 .table thead {
 	th {
-		background-color: theme-color('light') !important;
+		background-color: map-get($theme-colors, 'light') !important;
 	}
 	tr.filter th {
-		background-color: theme-color('dark') !important;
+		background-color: map-get($theme-colors, 'dark') !important;
 	}
 
 	.rdtPicker th.rdtNext,
 	.rdtPicker th.rdtPrev,
 	.rdtPicker th.rdtSwitch,
 	.rdtPicker .rdtDays th {
-	  background-color: theme-color('light') !important;
+	  background-color: map-get($theme-colors, 'light') !important;
 	}
 }
 
@@ -40,4 +44,53 @@
 			}
 		}
 	}
+}
+
+// dx-react-grid-bootstrap4 still renders Bootstrap 4 utility classes; map them to their
+// Bootstrap 5 equivalents (extending also picks up the generated [dir="rtl"] overrides).
+.dx-g-bs4-paging-panel,
+.dx-g-bs4-toolbar,
+.table {
+	.float-right { @extend .float-end; }
+	.text-right { @extend .text-end; }
+	.ml-2 { @extend .ms-2; }
+	.mr-1 { @extend .me-1; }
+	.mr-2 { @extend .me-2; }
+	.mr-3 { @extend .me-3; }
+	.mr-4 { @extend .me-4; }
+	.sr-only { @extend .visually-hidden; }
+}
+
+// The column chooser popover lists .dropdown-item buttons without a .dropdown-menu,
+// which is where Bootstrap 5 defines the item variables; use Bootstrap 4's item look.
+.popover-inner {
+	--#{$prefix}dropdown-item-padding-x: 1.5rem;
+	--#{$prefix}dropdown-item-padding-y: .25rem;
+	--#{$prefix}dropdown-link-color: #{$dropdown-link-color};
+	--#{$prefix}dropdown-link-hover-color: #{$dropdown-link-hover-color};
+	--#{$prefix}dropdown-link-hover-bg: #{$dropdown-link-hover-bg};
+	--#{$prefix}dropdown-link-active-color: #{$dropdown-link-active-color};
+	--#{$prefix}dropdown-link-active-bg: #{$dropdown-link-active-bg};
+	--#{$prefix}dropdown-link-disabled-color: #{$dropdown-link-disabled-color};
+}
+
+// DevExpress renders the Bootstrap 4 `.arrow` element.
+.popover .arrow {
+	@extend .popover-arrow;
+}
+
+// The paging panel is a .card-footer outside a .card, which is where Bootstrap 5 defines
+// the card variables the footer padding, background and border use.
+.dx-g-bs4-paging-panel {
+	--#{$prefix}card-cap-padding-y: #{$card-cap-padding-y};
+	--#{$prefix}card-cap-padding-x: #{$card-cap-padding-x};
+	--#{$prefix}card-cap-bg: #{$card-cap-bg};
+	--#{$prefix}card-border-width: #{$card-border-width};
+	--#{$prefix}card-border-color: #{$card-border-color};
+	--#{$prefix}card-inner-border-radius: #{$card-inner-border-radius};
+}
+
+// The table container scrolls, so it clips the filter row's calendar when the table is short.
+.dx-g-bs4-table-container .rdtPicker {
+	position: fixed;
 }

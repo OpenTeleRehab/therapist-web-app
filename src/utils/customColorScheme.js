@@ -40,6 +40,10 @@ const ColorScheme = (color) => {
             .btn-link :hover {
                color: ${color.secondary_color};
             }
+            .nav {
+              --bs-nav-link-color: ${color.primary_color};
+              --bs-nav-link-hover-color: ${color.secondary_color};
+            }
             a {
               color: ${color.primary_color};
               &:hover {
@@ -104,7 +108,7 @@ const ColorScheme = (color) => {
                 border-color: ${color.secondary_color};
               }
             }
-            .badge-primary {
+            .badge.bg-primary {
               background-color: ${color.primary_color};
             }
             .chat-message-bubble.right {
@@ -117,15 +121,11 @@ const ColorScheme = (color) => {
             .questionnaire-title .title {
               color: ${color.primary_color};
             }
-            .custom-control-input {
-              border-color: ${color.primary_color};
-            }
-            .custom-control-input:checked ~ 
-            .custom-control-label::before {
+            .form-check-input:checked {
               border-color: ${color.primary_color};
               background-color: ${color.primary_color};
             }
-            .top-bar .custom-control-label:before {
+            .top-bar .form-check-input {
               border-color: ${color.primary_color};
             }
       `}

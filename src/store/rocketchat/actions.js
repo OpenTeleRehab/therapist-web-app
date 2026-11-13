@@ -1,3 +1,4 @@
+import { isCancel } from 'axios';
 import { Rocketchat } from 'services/roketchat';
 import { Firebase } from 'services/firebase';
 import { Patient } from 'services/patient';
@@ -34,6 +35,9 @@ export const getChatRooms = () => async (dispatch, getState) => {
   const { authToken, authUserId } = getState().rocketchat;
 
   const data = await Patient.getPatientsForChatroom();
+  if (isCancel(data)) {
+    return;
+  }
   const dataTherapist = await Therapist.getTherapistsForChatroom();
   const dataPhcWorker = await Therapist.getPhcWorkersForChatroom();
   const subscriptions = await Rocketchat.getSubscriptions(authUserId, authToken);
@@ -41,14 +45,19 @@ export const getChatRooms = () => async (dispatch, getState) => {
   if (data.success || dataTherapist.success || dataPhcWorker.success) {
     const chatRooms = [];
 
+    // One call each for presence and last messages; per-room calls hit Rocket.Chat's rate limit.
+    const directRooms = Array.isArray(subscriptions) ? subscriptions.filter(room => room.t === 'd') : [];
+    const partnerIds = directRooms.map(room => room.rid.replace(authUserId, ''));
+    const presence = partnerIds.length ? await Rocketchat.getUsersPresence(partnerIds, authUserId, authToken) : {};
+    const rooms = directRooms.length ? await Rocketchat.getRooms(authUserId, authToken) : {};
+    const statuses = _.fromPairs((presence?.users ?? []).map(user => [user._id, user.status]));
+    const lastMessages = _.fromPairs((rooms?.update ?? []).map(room => [room._id, room.lastMessage]));
+
     for (const user of data.data ?? []) {
       if (user.chat_user_id && subscriptions.length) {
         const subscription = subscriptions.find(room => room.rid.includes(user.chat_user_id));
 
         if (subscription) {
-          const status = await Rocketchat.getUserPresence(user.identity, authUserId, authToken);
-          const lastMessage = await Rocketchat.getLastMessage(subscription.rid, authUserId, authToken);
-
           chatRooms.push({
             rid: subscription.rid,
             name: `${user.last_name} ${user.first_name}`,
@@ -56,11 +65,9 @@ export const getChatRooms = () => async (dispatch, getState) => {
             u: {
               _id: user.chat_user_id,
               username: user.identity,
-              status: status?.presence ?? USER_STATUS[0]
+              status: statuses[user.chat_user_id] ?? USER_STATUS[0]
             },
-            lastMessage: lastMessage?.success
-              ? lastMessage.messages?.[0] ?? {}
-              : {},
+            lastMessage: lastMessages[subscription.rid] ?? {},
             totalMessages: 0
           });
         }
@@ -72,9 +79,6 @@ export const getChatRooms = () => async (dispatch, getState) => {
       const subscription = subscriptions.find(room => room.rid.includes(therapist.chat_user_id));
 
       if (subscription) {
-        const status = await Rocketchat.getUserPresence(therapist.identity, authUserId, authToken);
-        const lastMessage = await Rocketchat.getLastMessage(subscription.rid, authUserId, authToken);
-
         chatRooms.push({
           rid: subscription.rid,
           name: `${therapist.last_name} ${therapist.first_name}`,
@@ -82,11 +86,9 @@ export const getChatRooms = () => async (dispatch, getState) => {
           u: {
             _id: therapist.chat_user_id,
             username: therapist.identity,
-            status: status?.presence ?? USER_STATUS[0]
+            status: statuses[therapist.chat_user_id] ?? USER_STATUS[0]
           },
-          lastMessage: lastMessage?.success
-            ? lastMessage.messages?.[0] ?? {}
-            : {},
+          lastMessage: lastMessages[subscription.rid] ?? {},
           totalMessages: 0
         });
       }
@@ -97,9 +99,6 @@ export const getChatRooms = () => async (dispatch, getState) => {
       const subscription = subscriptions.find(room => room.rid.includes(therapist.chat_user_id));
 
       if (subscription) {
-        const status = await Rocketchat.getUserPresence(therapist.identity, authUserId, authToken);
-        const lastMessage = await Rocketchat.getLastMessage(subscription.rid, authUserId, authToken);
-
         chatRooms.push({
           rid: subscription.rid,
           name: `${therapist.last_name} ${therapist.first_name}`,
@@ -107,13 +106,20 @@ export const getChatRooms = () => async (dispatch, getState) => {
           u: {
             _id: therapist.chat_user_id,
             username: therapist.identity,
-            status: status?.presence ?? USER_STATUS[0]
+            status: statuses[therapist.chat_user_id] ?? USER_STATUS[0]
           },
-          lastMessage: lastMessage?.success
-            ? lastMessage.messages?.[0] ?? {}
-            : {},
+          lastMessage: lastMessages[subscription.rid] ?? {},
           totalMessages: 0
         });
+      }
+    }
+
+    // The room open in the chat panel is being read, so it has no unread messages.
+    const { isOnChatPage, selectedRoom } = getState().rocketchat;
+    if (isOnChatPage && selectedRoom) {
+      const selected = chatRooms.find(room => room.rid === selectedRoom.rid);
+      if (selected) {
+        selected.unread = 0;
       }
     }
 
@@ -141,10 +147,11 @@ export const selectRoom = (payload) => (dispatch, getState) => {
 };
 
 export const appendNewMessage = (payload, socket) => (dispatch, getState) => {
-  const { messages, chatRooms, selectedRoom, authUserId } = getState().rocketchat;
+  const { messages, chatRooms, selectedRoom, authUserId, isOnChatPage } = getState().rocketchat;
   const { profile } = getState().auth;
   let currentRoom = false;
-  if (selectedRoom !== undefined && selectedRoom.rid === payload.rid) {
+  // selectedRoom outlives the chat page, so only treat it as being read while that page is open.
+  if (isOnChatPage && selectedRoom !== undefined && selectedRoom.rid === payload.rid) {
     currentRoom = true;
     const fIndex = messages.findIndex(msg => msg._id === payload._id);
     markMessagesAsRead(socket, selectedRoom.rid, profile.id);

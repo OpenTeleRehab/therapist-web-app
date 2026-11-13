@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
 import { Accordion, AccordionContext, Card, Form } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { getQuestionnaire } from 'store/questionnaire/actions';
@@ -40,20 +41,20 @@ const ViewQuestionnaire = ({ show, handleClose, id, handleCopy, handleEdit, show
       onCopy={showCopy ? () => handleCopy(questionnaire.id) : null}
     >
       <div className="d-flex flex-column mb-2">
-        <span className="font-weight-bold">{translate('questionnaire.description')}</span>
+        <span className="fw-bold">{translate('questionnaire.description')}</span>
         <span>{questionnaire.description}</span>
       </div>
       <div className="d-flex flex-column mb-3">
-        <span className="font-weight-bold">{translate('questionnaire.number_of_question')}</span>
+        <span className="fw-bold">{translate('questionnaire.number_of_question')}</span>
         <span>{questionnaire.questions && questionnaire.questions.length}</span>
       </div>
       {questionnaire.questions && questionnaire.questions.map((question, index) => (
         <Accordion key={index}>
           <Card className="mb-3 question-card">
-            <Accordion.Toggle eventKey={index + 1} className="card-header view-question-card-header d-flex justify-content-between card-header border-0">
-              <h6>{translate('questionnaire.question_number', { number: index + 1 })}</h6>
+            <AccordionToggle eventKey={index + 1} className="card-header view-question-card-header d-flex justify-content-between align-items-center card-header border-0">
+              <h6 className="mb-0">{translate('questionnaire.question_number', { number: index + 1 })}</h6>
               <ContextAwareToggle eventKey={index + 1} />
-            </Accordion.Toggle>
+            </AccordionToggle>
             <Accordion.Collapse eventKey={index + 1}>
               <Card.Body>
                 { question.file &&
@@ -93,8 +94,8 @@ const ViewQuestionnaire = ({ show, handleClose, id, handleCopy, handleEdit, show
                   }
                   {
                     question.type === 'open-text' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
+                      <div className="ms-1">
+                        <Form.Group className="mb-3" controlId='formValue'>
                           <Form.Control
                             disabled
                             type="text"
@@ -106,8 +107,8 @@ const ViewQuestionnaire = ({ show, handleClose, id, handleCopy, handleEdit, show
                   }
                   {
                     question.type === 'open-number' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
+                      <div className="ms-1">
+                        <Form.Group className="mb-3" controlId='formValue'>
                           <Form.Control
                             disabled
                             type="number"
@@ -144,13 +145,14 @@ ViewQuestionnaire.propTypes = {
 export default ViewQuestionnaire;
 
 const ContextAwareToggle = ({ eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
+  const { activeEventKey: currentEventKey } = useContext(AccordionContext);
 
-  if (currentEventKey === eventKey) {
-    return <BsChevronDown className="ml-auto" />;
+  // Toggles pass numeric keys while callers pass strings here, so compare as strings.
+  if (currentEventKey != null && String(currentEventKey) === String(eventKey)) {
+    return <BsChevronDown className="ms-auto" />;
   }
 
-  return <BsChevronRight className="ml-auto" />;
+  return <BsChevronRight className="ms-auto" />;
 };
 
 ContextAwareToggle.propTypes = {

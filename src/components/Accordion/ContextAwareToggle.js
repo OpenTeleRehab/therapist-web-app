@@ -4,13 +4,14 @@ import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
 import PropTypes from 'prop-types';
 
 export const ContextAwareToggle = ({ eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
+  const { activeEventKey: currentEventKey } = useContext(AccordionContext);
 
-  if (currentEventKey === eventKey) {
-    return <BsChevronDown className="ml-auto" />;
+  // Toggles pass numeric keys while callers pass strings here, so compare as strings.
+  if (currentEventKey != null && String(currentEventKey) === String(eventKey)) {
+    return <BsChevronDown className="ms-auto" />;
   }
 
-  return <BsChevronRight className="ml-auto" />;
+  return <BsChevronRight className="ms-auto" />;
 };
 
 ContextAwareToggle.propTypes = {

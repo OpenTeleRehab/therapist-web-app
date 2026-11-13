@@ -12,7 +12,7 @@ import { BsPlus, BsUpload, BsX, BsArrowsMove } from 'react-icons/bs';
 import { useSelector } from 'react-redux';
 import { FaCopy, FaTrashAlt } from 'react-icons/fa';
 import settings from '../../../../settings';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import _ from 'lodash';
 
 const reorderQuestion = (questions, startIndex, endIndex) => {
@@ -30,6 +30,8 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
     const values = [...questions];
     values[index][name] = files[0];
     setQuestions(values);
+    // Clear the input so picking the same file again (e.g. after removing it) fires onChange.
+    e.target.value = '';
   };
 
   const readImage = (file) => {
@@ -189,7 +191,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
               ref={provided.innerRef}
             >
               {questions.map((question, index) => (
-                <Draggable key={index} draggableId={`question${index}`} index={index}>
+                <Draggable key={index} draggableId={`question${index}`} index={index} isDragDisabled={!enableButtons(question, true)}>
                   {(provided, snapshot) => (
                     <div
                       ref={provided.innerRef}
@@ -207,7 +209,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     <Button
                                       variant="link"
                                       size="sm"
-                                      className="text-dark p-0 mr-5 mb-3 drag-button justify-center"
+                                      className="text-dark p-0 me-5 mb-3 drag-button justify-center"
                                       aria-label="Move question"
                                     >
                                       <BsArrowsMove size={20}/>
@@ -220,7 +222,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     <Button
                                       variant="link"
                                       size="sm"
-                                      className="text-primary p-0 mr-1"
+                                      className="text-primary p-0 me-1"
                                       onClick={() => handleCloneQuestion(index)}
                                       aria-label="Clone question"
                                     >
@@ -244,7 +246,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                           </Card.Title>
                           <Row>
                             <Col sm={8} xl={7}>
-                              <Form.Group controlId={`formTitle${index}`}>
+                              <Form.Group className="mb-3" controlId={`formTitle${index}`}>
                                 <Form.Control
                                   name="title"
                                   onChange={e => handleQuestionTitleChange(index, e)}
@@ -259,10 +261,10 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                 </Form.Control.Feedback>
                               </Form.Group>
                               { question.file &&
-                                <div className="mb-2 w-50 d-flex justify-content-between">
+                                <div className="question-image mb-2 position-relative">
                                   <img src={readImage(question.file)} alt="..." className="img-thumbnail" loading="lazy"/>
                                   {enableButtons(question) &&
-                                    <div className="ml-3">
+                                    <div className="position-absolute remove-btn-wrapper">
                                       <Button
                                         variant="outline-danger"
                                         className="remove-btn"
@@ -290,13 +292,13 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                               }
                             </Col>
                             <Col sm={5} xl={4}>
-                              <Form.Group controlId={`formType${index}`}>
-                                <Form.Control name ="type" as="select" value={question.type} onChange={e => handleSelectChange(index, e)} disabled={!enableButtons(question)}>
+                              <Form.Group className="mb-3" controlId={`formType${index}`}>
+                                <Form.Select name ="type" value={question.type} onChange={e => handleSelectChange(index, e)} disabled={!enableButtons(question)}>
                                   <option value='checkbox'>{translate('question.type.checkbox')}</option>
                                   <option value='multiple'>{translate('question.type.multiple_choice')}</option>
                                   <option value='open-text'>{translate('question.type.open_ended_free_text')}</option>
                                   <option value='open-number'>{translate('question.type.open_ended_numbers_only')}</option>
-                                </Form.Control>
+                                </Form.Select>
                               </Form.Group>
                             </Col>
                           </Row>
@@ -305,13 +307,13 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                           {(question.type === 'multiple' || question.type === 'checkbox' || question.type === 'open-number') && (
                             <Row key={index}>
                               <Col sm={4} xs={4}>
-                                <Form.Group controlId="formMarkAsCountable">
+                                <Form.Group className="mb-3" controlId="formMarkAsCountable">
                                   <Form.Check
                                     id={`mark_as_countable_${index}`}
                                     name="mark_as_countable"
                                     onChange={e => handleMarkAsCountable(index, e)}
                                     value={true}
-                                    checked={question.mark_as_countable}
+                                    checked={!!question.mark_as_countable}
                                     label={translate('question.mark_as_countable')}
                                   />
                                 </Form.Group>
@@ -325,9 +327,9 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                   <Row key={answerIndex}>
                                     <Col sm={4} xs={4}>
                                       <Form.Check type='checkbox'>
-                                        <Form.Check.Input type='checkbox' isValid className="mt-3" disabled aria-label="checkbox"/>
+                                        <Form.Check.Input type='checkbox' className="mt-3" disabled aria-label="checkbox"/>
                                         <Form.Check.Label className="w-100">
-                                          <Form.Group controlId={`formValue${answerIndex}`}>
+                                          <Form.Group className="mb-3" controlId={`formValue${answerIndex}`}>
                                             <Form.Control
                                               name="description"
                                               value={answer.description}
@@ -346,7 +348,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     {Boolean(question.mark_as_countable) && (
                                       <>
                                         <Col sm={3} xs={3}>
-                                          <Form.Group controlId={`formAnswerValue${answerIndex}`}>
+                                          <Form.Group className="mb-3" controlId={`formAnswerValue${answerIndex}`}>
                                             <Form.Control
                                               type="number"
                                               name="value"
@@ -390,9 +392,9 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                   <Row key={answerIndex}>
                                     <Col sm={4} xl={3}>
                                       <Form.Check type='radio'>
-                                        <Form.Check.Input type='radio' isValid className="mt-3" disabled aria-label="radio" />
+                                        <Form.Check.Input type='radio' className="mt-3" disabled aria-label="radio" />
                                         <Form.Check.Label className="w-100">
-                                          <Form.Group controlId={`formValue${answerIndex}`}>
+                                          <Form.Group className="mb-3" controlId={`formValue${answerIndex}`}>
                                             <Form.Control
                                               name="description"
                                               value={answer.description}
@@ -411,7 +413,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     {Boolean(question.mark_as_countable) && (
                                       <>
                                         <Col sm={3} xs={3}>
-                                          <Form.Group controlId={`formAnswerValue${answerIndex}`}>
+                                          <Form.Group className="mb-3" controlId={`formAnswerValue${answerIndex}`}>
                                             <Form.Control
                                               type="number"
                                               name="value"
@@ -451,7 +453,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             }
                             {
                               question.type === 'open-text' && (
-                                <Form.Group controlId='formValue'>
+                                <Form.Group className="mb-3" controlId='formValue'>
                                   <Form.Control
                                     disabled
                                     name="value"
@@ -464,7 +466,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                               question.type === 'open-number' && (
                                 <Row>
                                   <Col sm={4} xs={4}>
-                                    <Form.Group controlId='formValue'>
+                                    <Form.Group className="mb-3" controlId='formValue'>
                                       <Form.Control
                                         disabled
                                         type="number"
@@ -476,7 +478,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                   {Boolean(question.mark_as_countable) && (
                                     <>
                                       <Col sm={3} xs={3}>
-                                        <Form.Group controlId={'formAnswerValue'}>
+                                        <Form.Group className="mb-3" controlId={'formAnswerValue'}>
                                           <Form.Control
                                             type="number"
                                             name="value"
@@ -495,7 +497,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                         </Form.Group>
                                       </Col>
                                       <Col sm={3} xs={3}>
-                                        <Form.Group controlId={'formAnswerThreshold'}>
+                                        <Form.Group className="mb-3" controlId={'formAnswerThreshold'}>
                                           <Form.Control
                                             type="number"
                                             name="threshold"
@@ -520,7 +522,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             }
                             {
                               (enableButtons(question, true) && (question.type === 'checkbox' || question.type === 'multiple')) &&
-                                <Form.Group className="ml-3">
+                                <Form.Group className="mb-3 ms-3">
                                   <Button
                                     variant="link"
                                     onClick={() => handleAddAnswer(index)}

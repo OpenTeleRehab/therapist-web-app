@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 
 import CustomTable from 'components/Table';
@@ -12,7 +12,7 @@ import customColorScheme from '../../../utils/customColorScheme';
 
 const PresetTreatment = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { profile } = useSelector((state) => state.auth);
   const { presetTreatmentPlans, loading } = useSelector(state => state.treatmentPlan);
   const { colorScheme } = useSelector(state => state.colorScheme);
@@ -40,7 +40,7 @@ const PresetTreatment = ({ translate }) => {
   }, [currentPage, pageSize, searchValue, filters, dispatch, profile]);
 
   const handleRowClick = (row) => {
-    history.push(ROUTES.LIBRARY_TREATMENT_PLAN_DETAIL.replace(':id', row.id));
+    navigate(ROUTES.LIBRARY_TREATMENT_PLAN_DETAIL.replace(':id', row.id));
   };
 
   return (

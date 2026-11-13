@@ -80,7 +80,7 @@
   }
   &-message {
     &-panel {
-      background-color: theme-color('light');
+      background-color: map-get($theme-colors, 'light');
       overflow: hidden;
       @include media-breakpoint-up(md) {
         height: calc(100vh - 4.40rem);

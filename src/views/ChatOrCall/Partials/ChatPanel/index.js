@@ -106,7 +106,7 @@ const ChatPanel = ({
     return (
       <>
         <div className="chat-message-header d-flex justify-content-between align-items-center">
-          <h4 className="font-weight-bold mb-0 d-flex align-items-center">
+          <h4 className="fw-bold mb-0 d-flex align-items-center">
             <Button variant="link" className="d-md-none btn-back" onClick={() => hideChatPanel(true)} aria-label="Status">
               <BsChevronLeft size={18} color="#0077C8" />
             </Button>
@@ -114,7 +114,7 @@ const ChatPanel = ({
             {userStatus(selectedRoom, 'md')}
           </h4>
           <div className="d-flex justify-content-end">
-            <CallingButton variant="light" className="btn-audio-call bg-white rounded-circle mr-2" onClick={() => handleCall(false)} aria-label="Audio call">
+            <CallingButton variant="light" className="btn-audio-call bg-white rounded-circle me-2" onClick={() => handleCall(false)} aria-label="Audio call">
               <IoCallOutline size={18} color="#333333" />
             </CallingButton>
             <CallingButton isVideo variant="light" className="btn-video-call bg-white rounded-circle" onClick={() => handleCall(true)} aria-label="Video call">

@@ -31,7 +31,7 @@ const AttachmentDialog = (
         )}
       </div>
       <Form onSubmit={onConfirm}>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{translate('chat_attachment.caption')}</Form.Label>
           <Form.Control value={attachment.caption} onChange={onCaptionChanged} type="text" />
         </Form.Group>

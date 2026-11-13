@@ -37,9 +37,9 @@ const FilterRow = (props) => <Table.Row className="filter" {...props} />;
 const FixedColumnCell = (props) => <TableFixedColumns.Cell {...props} showLeftDivider={false} />;
 
 const CustomTable = ({
-  rows, columns, columnExtensions, pageSize, setPageSize, currentPage,
+  rows, columns, columnExtensions = [], pageSize, setPageSize, currentPage,
   setCurrentPage, totalCount, setSearchValue, setFilters, onRowClick, hover, filters,
-  rightButton, hideSearchFilter, remotePaging, defaultSoringColumns, defaultHiddenColumnNames, loading
+  rightButton, hideSearchFilter, remotePaging = true, defaultSoringColumns, defaultHiddenColumnNames, loading = false
 }) => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
@@ -122,12 +122,6 @@ CustomTable.propTypes = {
   defaultSoringColumns: PropTypes.array,
   defaultHiddenColumnNames: PropTypes.array,
   loading: PropTypes.bool
-};
-
-CustomTable.defaultProps = {
-  columnExtensions: [],
-  remotePaging: true,
-  loading: false
 };
 
 export default CustomTable;

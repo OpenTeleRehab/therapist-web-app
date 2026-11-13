@@ -6,7 +6,8 @@ import { Form, Button } from 'react-bootstrap';
 import { IReferralForm, IReferralRequest } from 'interfaces/IReferral';
 import CustomSelect from 'components/V2/Form/Select';
 import { getCountryName } from 'utils/country';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import Select from 'react-select';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
@@ -25,7 +26,7 @@ type ReferralPatientProps = {
 }
 
 const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const t = useTranslate() as any;
   const invalidate = useInvalidate();
   const profile = useSelector((state: any) => state.auth.profile);
@@ -97,7 +98,7 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
   return (
     <Form onSubmit={onSubmit}>
       <DialogBody>
-        <Form.Group controlId="formCountry">
+        <Form.Group className="mb-3" controlId="formCountry">
           <Form.Label>{t('common.country')}</Form.Label>
           <Select
             value={profile.country_id}
@@ -107,7 +108,7 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
             aria-label="Country"
           />
         </Form.Group>
-        <Form.Group controlId="formRegion">
+        <Form.Group className="mb-3" controlId="formRegion">
           <CustomSelect
             control={control}
             name='region_id'
@@ -116,7 +117,7 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
             rules={{ required: t('common.required') }}
           />
         </Form.Group>
-        <Form.Group controlId="formProvince">
+        <Form.Group className="mb-3" controlId="formProvince">
           <CustomSelect
             control={control}
             name='province_id'
@@ -135,7 +136,7 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
             }}
           />
         </Form.Group>
-        <Form.Group controlId="formClinic">
+        <Form.Group className="mb-3" controlId="formClinic">
           <CustomSelect
             control={control}
             name='to_clinic_id'
@@ -155,7 +156,7 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
             }}
           />
         </Form.Group>
-        <Form.Group controlId="reasonField">
+        <Form.Group className="mb-3" controlId="reasonField">
           <Input
             control={control}
             controlAs="textarea"

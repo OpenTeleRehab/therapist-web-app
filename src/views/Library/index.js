@@ -171,7 +171,7 @@ const Library = ({ translate }) => {
           <div className="btn-toolbar mb-2 mb-md-0">
             {view === VIEW_PRESET_TREATMENT ? (
               <Button as={Link} to={newContentLink}>
-                <BsPlus size={20} className="mr-1"/>
+                <BsPlus size={20} className="me-1"/>
                 {translate('common.new_content')}
               </Button>
             ) : (
@@ -181,7 +181,7 @@ const Library = ({ translate }) => {
                     style={{ visibility: hideCreateBtn() ? 'hidden' : 'visible' }}
                     as={Link} to={newContentLink}
                   >
-                    <BsPlus size={20} className="mr-1"/>
+                    <BsPlus size={20} className="me-1"/>
                     {translate('common.new_content')}
                   </Button>
                 ) : (
@@ -191,7 +191,7 @@ const Library = ({ translate }) => {
                   >
                     <span className="d-inline-block">
                       <Button disabled style={{ pointerEvents: 'none', visibility: profile.type === 'phc_worker' && view !== 'preset_treatment' ? 'hidden' : 'visible' }}>
-                        <BsPlus size={20} className="mr-1"/>
+                        <BsPlus size={20} className="me-1"/>
                         {translate('common.new_content')}
                       </Button>
                     </span>
@@ -204,7 +204,7 @@ const Library = ({ translate }) => {
       </div>
 
       <div className="position-relative library-panel">
-        <Tab.Container mountOnEnter activeKey={view}>
+        <Tab.Container mountOnEnter unmountOnExit activeKey={view}>
           <Nav variant="tabs" className="mb-3">
             <Nav.Item>
               <Nav.Link as={Link} to={ROUTES.LIBRARY} eventKey={VIEW_EXERCISE}>

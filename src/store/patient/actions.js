@@ -18,7 +18,7 @@ export const getPatients = payload => async dispatch => {
 export const getPatient = id => async dispatch => {
   dispatch(mutation.getPatientRequest());
   const data = await Patient.getPatient(id);
-  if (data) {
+  if (data && data.id) {
     dispatch(mutation.getPatientSuccess(data));
     return data;
   } else {

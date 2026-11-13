@@ -22,6 +22,8 @@ import useToast from 'components/V2/Toast';
 import { getCountryIsoCode } from 'utils/country';
 import { APPOINTMENT_TYPE } from 'variables/appointmentType';
 
+const EMPTY_LIST = [];
+
 const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, selectedDate, userLocale }) => {
   const dispatch = useDispatch();
   const { showToast } = useToast();
@@ -42,8 +44,6 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
   const [showToTime, setShowToTime] = useState(false);
   const [timeTo, setTimeTo] = useState('12:00 am');
   const [recipientType, setRecipientType] = useState('');
-  const [phcWorkerOptions, setPhcWorkerOptions] = useState([]);
-  const [therapistOptions, setTherapistOptions] = useState([]);
   const [recipientId, setRecipientId] = useState('');
   const [type, setType] = useState(APPOINTMENT_TYPE.ONLINE);
 
@@ -59,10 +59,10 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
   const [errorRecipientType, setErrorRecipientType] = useState(false);
   const [errorRecipient, setErrorRecipient] = useState(false);
 
-  const { data: { data: referralTherapists = [] } = {} } = useList(END_POINTS.REFERRAL_THERAPISTS, null, { enabled: profile.type === USER_GROUPS.PHC_WORKER }, { country: getCountryIsoCode() });
-  const { data: { data: acceptedReferralPhcWorkers = [] } = {} } = useList(END_POINTS.PHC_WORKERS_WITH_ACCEPTED_REFERRALS, null, { enabled: profile.type === USER_GROUPS.THERAPIST }, { country: getCountryIsoCode() });
-  const { data: { data: therapists = [] } = {} } = useList(END_POINTS.THERAPISTS_BY_CLINIC, null, { enabled: profile.type === USER_GROUPS.THERAPIST });
-  const { data: { data: phcWorkers = [] } = {} } = useList(END_POINTS.PHC_WORKERS_BY_PHC_SERVICE, { phc_service_id: profile.phc_service_id }, { enabled: profile.type === USER_GROUPS.PHC_WORKER });
+  const { data: { data: referralTherapists = EMPTY_LIST } = {} } = useList(END_POINTS.REFERRAL_THERAPISTS, null, { enabled: profile.type === USER_GROUPS.PHC_WORKER }, { country: getCountryIsoCode() });
+  const { data: { data: acceptedReferralPhcWorkers = EMPTY_LIST } = {} } = useList(END_POINTS.PHC_WORKERS_WITH_ACCEPTED_REFERRALS, null, { enabled: profile.type === USER_GROUPS.THERAPIST }, { country: getCountryIsoCode() });
+  const { data: { data: therapists = EMPTY_LIST } = {} } = useList(END_POINTS.THERAPISTS_BY_CLINIC, null, { enabled: profile.type === USER_GROUPS.THERAPIST });
+  const { data: { data: phcWorkers = EMPTY_LIST } = {} } = useList(END_POINTS.PHC_WORKERS_BY_PHC_SERVICE, { phc_service_id: profile.phc_service_id }, { enabled: profile.type === USER_GROUPS.PHC_WORKER });
   const { mutate: createAppointmentMutation } = useCreate(END_POINTS.APPOINTMENTS);
   const { mutate: updateAppointmentMutation } = useUpdate(END_POINTS.APPOINTMENTS);
 
@@ -72,15 +72,9 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
     }
   }, [profile, dispatch]);
 
-  useEffect(() => {
-    if (profile.type === USER_GROUPS.PHC_WORKER) {
-      setPhcWorkerOptions(phcWorkers);
-      setTherapistOptions(referralTherapists);
-    } else {
-      setPhcWorkerOptions(acceptedReferralPhcWorkers);
-      setTherapistOptions(therapists);
-    }
-  }, [profile, phcWorkers, referralTherapists, acceptedReferralPhcWorkers, therapists]);
+  const isPhcWorker = profile.type === USER_GROUPS.PHC_WORKER;
+  const phcWorkerOptions = isPhcWorker ? phcWorkers : acceptedReferralPhcWorkers;
+  const therapistOptions = isPhcWorker ? referralTherapists : therapists;
 
   useEffect(() => {
     if (!appointment && selectedDate) {
@@ -370,6 +364,20 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
     setShowToTime(false);
   };
 
+  const handleFromTextChange = (value) => {
+    setFormattedFrom(value);
+    if (!value) {
+      setFrom('');
+    }
+  };
+
+  const handleToTextChange = (value) => {
+    setFormattedTo(value);
+    if (!value) {
+      setTo('');
+    }
+  };
+
   const handleFromChange = (value) => {
     moment.locale('en');
     setFrom(value);
@@ -391,10 +399,10 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
       confirmLabel={appointment ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="type">
+        <Form.Group className="mb-3" controlId="type">
           <Form.Label>
             {translate('appointment.type')}
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
           </Form.Label>
 
           <div className="d-flex" style={{ gap: 20 }}>
@@ -419,9 +427,9 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
             />
           </div>
         </Form.Group>
-        <Form.Group controlId="groupRecipientType">
+        <Form.Group className="mb-3" controlId="groupRecipientType">
           <Form.Label>{translate('appointment.appointment_with')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Select
             isDisabled={appointment}
             placeholder={translate('appointment.appointment_with.placeholder')}
@@ -441,9 +449,9 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
           )}
         </Form.Group>
         {recipientType === APPOINTMENT_RECIPIENT_TYPES.PATIENT && (
-          <Form.Group controlId="groupTitle">
+          <Form.Group className="mb-3" controlId="groupTitle">
             <Form.Label>{translate('appointment.patient')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Select
               isDisabled={appointment}
               placeholder={translate('placeholder.patient')}
@@ -464,9 +472,9 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
           </Form.Group>
         )}
         {recipientType === APPOINTMENT_RECIPIENT_TYPES.PHC_WORKER && (
-          <Form.Group controlId="groupPhcWorker">
+          <Form.Group className="mb-3" controlId="groupPhcWorker">
             <Form.Label>{translate('appointment.phc_worker')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Select
               isDisabled={appointment}
               placeholder={translate('appointment.phc_worker.placeholder')}
@@ -487,9 +495,9 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
           </Form.Group>
         )}
         {recipientType === APPOINTMENT_RECIPIENT_TYPES.THERAPIST && (
-          <Form.Group controlId="groupTherapist">
+          <Form.Group className="mb-3" controlId="groupTherapist">
             <Form.Label>{translate('appointment.therapist')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Select
               isDisabled={appointment}
               placeholder={translate('appointment.therapist.placeholder')}
@@ -509,9 +517,9 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
             )}
           </Form.Group>
         )}
-        <Form.Group controlId="groupDate">
-          <label htmlFor="appointment-date">{translate('appointment.date')}</label>
-          <span className="text-dark ml-1">*</span>
+        <Form.Group className="mb-3" controlId="groupDate">
+          <label className="form-label" htmlFor="appointment-date">{translate('appointment.date')}</label>
+          <span className="text-dark ms-1">*</span>
           <Datetime
             inputProps={{
               id: 'appointment-date',
@@ -533,15 +541,16 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
             </Form.Control.Feedback>
           )}
         </Form.Group>
-        <Form.Group controlId="groupTime">
-          <Form.Row>
+        <Form.Group className="mb-3" controlId="groupTime">
+          <Row className="gx-2">
             <Col>
-              <label htmlFor="time-from">{translate('appointment.from')}</label>
-              <span className="text-dark ml-1">*</span>
+              <label className="form-label" htmlFor="time-from">{translate('appointment.from')}</label>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="text"
                 name="from"
-                defaultValue={formattedFrom}
+                value={formattedFrom}
+                onChange={(e) => handleFromTextChange(e.target.value)}
                 placeholder={translate('placeholder.time')}
                 onClick={handleFromClick}
               />
@@ -569,12 +578,13 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
               }
             </Col>
             <Col>
-              <label htmlFor="time-to">{translate('appointment.to')}</label>
-              <span className="text-dark ml-1">*</span>
+              <label className="form-label" htmlFor="time-to">{translate('appointment.to')}</label>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="text"
                 name="to"
-                defaultValue={formattedTo}
+                value={formattedTo}
+                onChange={(e) => handleToTextChange(e.target.value)}
                 placeholder={translate('placeholder.time')}
                 onClick={() => [setShowToTime(true), setShowFromTime(false)]}
                 disabled={typeof from !== 'object'}
@@ -602,9 +612,9 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
                 />
               }
             </Col>
-          </Form.Row>
+          </Row>
         </Form.Group>
-        <Form.Group controlId="groupNote">
+        <Form.Group className="mb-3" controlId="groupNote">
           <Form.Label>{translate('appointment.note')}</Form.Label>
           <Form.Control
             as="textarea"

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { Route, Router } from 'react-router-dom';
-import { createBrowserHistory } from 'history';
+import { BrowserRouter } from 'react-router-dom';
 import { LocalizeProvider } from 'react-localize-redux';
 import { ReactKeycloakProvider } from '@react-keycloak/web';
 import 'react-datetime/css/react-datetime.css';
@@ -36,13 +35,12 @@ const App = () => {
             <ConfigurationProvider>
               <DialogProvider>
                 <LocalizeProvider store={store}>
-                  <Router history={createBrowserHistory()}>
-                    <Route path="/patient" />
+                  <BrowserRouter>
                     <RouteSwitch />
                     <Guidance />
                     <Survey />
                     <VideoCall />
-                  </Router>
+                  </BrowserRouter>
                 </LocalizeProvider>
               </DialogProvider>
             </ConfigurationProvider>

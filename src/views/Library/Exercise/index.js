@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Row, Col, Card, Form, Tooltip, OverlayTrigger, Accordion } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
 import Spinner from 'react-bootstrap/Spinner';
 import {
@@ -27,7 +28,7 @@ import CheckboxTree from 'react-checkbox-tree';
 import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import { FaRegCheckSquare } from 'react-icons/fa';
 import Dialog from 'components/Dialog';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import scssColors from '../../../scss/custom.scss';
 import customColorScheme from '../../../utils/customColorScheme';
@@ -35,7 +36,7 @@ import { TranslateAction } from '../../../components/ActionIcons/TranslateAction
 
 const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateContent, onSectionChange, selectedExercises, isShowPreviewList }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
 
   const { loading, exercises, filters, totalCount } = useSelector(state => state.exercise);
@@ -155,15 +156,15 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
   };
 
   const handleEdit = (id) => {
-    history.push(ROUTES.EXERCISE_EDIT.replace(':id', id));
+    navigate(ROUTES.EXERCISE_EDIT.replace(':id', id));
   };
 
   const handleCopy = (id) => {
-    history.push(ROUTES.EXERCISE_COPY.replace(':id', id));
+    navigate(ROUTES.EXERCISE_COPY.replace(':id', id));
   };
 
   const handleTranslate = (id) => {
-    history.push(ROUTES.EXERCISE_TRANSLATE.replace(':id', id).replace(':lang', language));
+    navigate(ROUTES.EXERCISE_TRANSLATE.replace(':id', id).replace(':lang', language));
   };
 
   const customSelectStyles = {
@@ -192,9 +193,8 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
               />
             </Card.Header>
             <Card.Body>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Check
-                  custom
                   type="checkbox"
                   name="favorites_only"
                   label={translate('library.show_favorites_only')}
@@ -203,7 +203,6 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                 />
                 {keycloak.hasRealmRole(USER_ROLES.MANAGE_EXERCISE) && (
                   <Form.Check
-                    custom
                     type="checkbox"
                     name="my_contents_only"
                     className="mt-3"
@@ -213,7 +212,7 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                   />
                 )}
               </Form.Group>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -229,15 +228,15 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                 {
                   categoryTreeData.map(category => (
                     <Card className="mb-3 rounded" key={category.value}>
-                      <Accordion.Toggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
-                        <span className="text-truncate pr-2">{category.label}</span>
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
+                      <AccordionToggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
+                        <span className="text-truncate pe-2">{category.label}</span>
+                        <div className="ms-auto text-nowrap">
+                          <span className="me-3">
                             {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
                           </span>
                           <ContextAwareToggle eventKey={category.value} />
                         </div>
-                      </Accordion.Toggle>
+                      </AccordionToggle>
                       <Accordion.Collapse eventKey={category.value}>
                         <Card.Body>
                           <CheckboxTree
@@ -283,17 +282,16 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                             : <FavoriteAction onClick={() => handleSwitchFavorite(exercise.id, 1, CATEGORY_TYPES.EXERCISE)} />
                           }
                         </div>
-                        <div className="ml-2">
+                        <div className="ms-2">
                           {profile.type === USER_GROUPS.THERAPIST && exercise.auto_translated && therapistId !== exercise.therapist_id && (
                             <TranslateAction onClick={() => handleTranslate(exercise.id)} />
                           )}
                         </div>
                         <Form.Check
-                          className="ml-auto"
+                          className="ms-auto"
                           type="checkbox"
                           checked={selectedExercises.includes(exercise.id)}
                           onChange={(e) => onSectionChange(e.currentTarget.checked, exercise.id)}
-                          custom={true}
                           id={`exercise-${exercise.id}`}
                           label={`exercise-${exercise.id}`}
                         />
@@ -303,7 +301,7 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                           {
                             exercise.files.length > 0 && (
                               exercise.files[0].fileType === 'audio/mpeg' ? (
-                                <div className="w-100 pt-5 pl-3 pr-3">
+                                <div className="w-100 pt-5 ps-3 pe-3">
                                   <audio controls className="w-100">
                                     <source src={`${process.env.REACT_APP_ADMIN_API_BASE_URL}/file/${exercise.files[0].id}`} type="audio/ogg" />
                                   </audio>
@@ -320,7 +318,7 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                               exercise.title.length <= 50
                                 ? <h5 className="card-title">
                                   {therapistId === exercise.therapist_id && (
-                                    <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                    <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                                   )}
                                   { exercise.title }
                                 </h5>
@@ -330,7 +328,7 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                                   >
                                     <h5 className="card-title">
                                       {therapistId === exercise.therapist_id && (
-                                        <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                        <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                                       )}
                                       { exercise.title }
                                     </h5>
@@ -348,7 +346,7 @@ const Exercise = ({ translate, handleSwitchFavorite, therapistId, allowCreateCon
                       <div className="d-flex justify-content-end">
                         {therapistId === exercise.therapist_id && (
                           <div className="position-absolute delete-btn">
-                            <DeleteAction className="ml-1" onClick={() => handleDelete(exercise.id)} />
+                            <DeleteAction className="ms-1" onClick={() => handleDelete(exercise.id)} />
                           </div>
                         )}
                       </div>

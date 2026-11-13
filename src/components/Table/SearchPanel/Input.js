@@ -11,9 +11,9 @@ const Input = ({ onValueChange, value, translate }) => {
   };
 
   return (
-    <Form inline onSubmit={handleSubmit}>
+    <Form className="d-flex align-items-center" onSubmit={handleSubmit}>
       <Form.Control
-        className="mr-2"
+        className="me-2 w-auto"
         name="search"
         onChange={(e) => onValueChange(e.target.value)}
         value={value}
