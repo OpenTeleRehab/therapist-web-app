@@ -4,3 +4,8 @@
 		color: yiq-contrast($value);
 	}
 }
+
+.badge.bg-transfer-invited {
+	background-color: $orangeDark;
+	color: $white;
+}
