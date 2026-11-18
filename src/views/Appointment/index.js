@@ -29,6 +29,8 @@ import { useMutationAction } from 'hooks/useMutationAction';
 import Section from './Partials/section';
 
 const calendarLocales = [...allLocales, enLocale, kmLocale];
+// Shared reference: a new {} per render would re-run every effect depending on appointments.
+const EMPTY_APPOINTMENTS = {};
 
 const Appointment = ({ translate }) => {
   const dispatch = useDispatch();
@@ -40,6 +42,7 @@ const Appointment = ({ translate }) => {
   const { colorScheme } = useSelector(state => state.colorScheme);
   const { countries } = useSelector(state => state.country);
   const calendarRef = useRef();
+  const latestFilter = useRef({});
   const [events, setEvents] = useState([]);
   const [date, setDate] = useState();
   const [selectedDate, setSelectedDate] = useState();
@@ -54,7 +57,7 @@ const Appointment = ({ translate }) => {
   const [approvedAppointmentsWithTherapists, setApprovedAppointmentsWithTherapists] = useState([]);
   const [newAppointmentsWithTherapists, setNewAppointmentsWithTherapists] = useState([]);
   const [filter, setFilter] = useState({});
-  const { data: { data: appointments = {} } = {} } = useList(END_POINTS.APPOINTMENTS, { ...filter }, { enabled: !_.isEmpty(filter.date) });
+  const { data: { data: appointments = EMPTY_APPOINTMENTS } = {} } = useList(END_POINTS.APPOINTMENTS, { ...filter }, { enabled: !_.isEmpty(filter.date) });
   const { mutate: updateUnreadMutation } = useMutationAction(END_POINTS.APPOINTMENTS_MARK_AS_READ);
   const [expandedSections, setExpandedSections] = useState({
     patient: true,
@@ -109,29 +112,31 @@ const Appointment = ({ translate }) => {
       if (patientId) {
         filter.patient_id = parseInt(patientId);
       }
+      latestFilter.current = filter;
       setFilter(filter);
       dispatch(getAppointments(filter));
     }
   }, [dispatch, date, selectedDate, patientId, countries]);
 
   useEffect(() => {
-    if (date) {
-      if (!Array.isArray(appointmentsWithPatients) && appointmentsWithPatients && appointmentsWithPatients.unreadAppointments.length) {
-        dispatch(updateAppointmentUnread(_.map(appointmentsWithPatients.unreadAppointments, 'id'))).then(result => {
-          if (result) {
-            dispatch(getAppointments({
-              now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss'),
-              date: moment(date).locale('en').format(settings.date_format)
-            }));
-          }
-        });
-      }
-
-      if (appointments.unreadAppointments?.length) {
-        updateUnreadMutation({ payload: _.map(appointments.unreadAppointments, 'id'), method: 'put', invalidateKeys: [END_POINTS.APPOINTMENTS] });
-      }
+    if (date && !Array.isArray(appointmentsWithPatients) && appointmentsWithPatients && appointmentsWithPatients.unreadAppointments.length) {
+      dispatch(updateAppointmentUnread(_.map(appointmentsWithPatients.unreadAppointments, 'id'))).then(result => {
+        if (result) {
+          dispatch(getAppointments({
+            date: moment(date).locale('en').format(settings.date_format),
+            ...latestFilter.current,
+            now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss')
+          }));
+        }
+      });
     }
-  }, [dispatch, date, appointmentsWithPatients, appointments]);
+  }, [dispatch, date, appointmentsWithPatients]);
+
+  useEffect(() => {
+    if (date && appointments.unreadAppointments?.length) {
+      updateUnreadMutation({ payload: _.map(appointments.unreadAppointments, 'id'), method: 'put', invalidateKeys: [END_POINTS.APPOINTMENTS] });
+    }
+  }, [date, appointments]);
 
   useEffect(() => {
     if (languages.length && profile) {
