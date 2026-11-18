@@ -20,13 +20,12 @@ const Navigation = ({ translate }) => {
   const { chatRooms, isChatConnected, subscribeIds } = useSelector((state) => state.rocketchat);
   const { appointmentsWithPatients } = useSelector((state) => state.appointment);
   const [show, setShow] = useState(false);
-  const { data: { data: appointments = {} } = {} } = useList(
-    END_POINTS.APPOINTMENTS,
-    {
-      now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss'),
-      date: moment().locale('en').format(settings.date_format)
-    }
-  );
+  // Computed once: these params are the query key, so a changing timestamp would refetch on re-render.
+  const [appointmentParams] = useState(() => ({
+    now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss'),
+    date: moment().locale('en').format(settings.date_format)
+  }));
+  const { data: { data: appointments = {} } = {} } = useList(END_POINTS.APPOINTMENTS, appointmentParams);
 
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
