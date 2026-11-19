@@ -13,7 +13,6 @@ import {
   MdCall,
   MdCallEnd
 } from 'react-icons/md';
-import CallingButton from '../../../../../components/CallingButton';
 
 const CallingControls = ({ isVideoOn, isAudioOn, setIsVideoOn, setIsAudioOn }) => {
   const { callAccessToken, hasStartedCall } = useSelector(state => state.rocketchat);
@@ -24,9 +23,9 @@ const CallingControls = ({ isVideoOn, isAudioOn, setIsVideoOn, setIsAudioOn }) =
       <div className="incoming-options">
         <ul className="d-flex justify-content-center">
           <li>
-            <CallingButton variant="light" className="btn-video-call text-dark" onClick={() => setIsVideoOn(!isVideoOn)}>
+            <Button variant="light" className="btn-video-call text-dark" onClick={() => setIsVideoOn(!isVideoOn)}>
               {isVideoOn ? (<IoVideocamOutline size={20}/>) : (<IoVideocamOffOutline size={20}/>)}
-            </CallingButton>
+            </Button>
           </li>
           <li>
             <Button variant="light" className="btn-muted-call text-dark" onClick={() => setIsAudioOn(!isAudioOn)}>

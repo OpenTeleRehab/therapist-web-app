@@ -16,7 +16,9 @@ const VideoCallContext = createContext(null);
 
 export const useVideoCallContext = () => useContext(VideoCallContext);
 
-export const VideoCallContextProvider = ({ children }) => {
+// isVideoCall: the kind of call it started as. videoCall.status can't tell once the call is accepted, as it is then
+// ACCEPTED.
+export const VideoCallContextProvider = ({ isVideoCall = false, children }) => {
   const dispatch = useDispatch();
   const chatSocket = useContext(RocketchatContext);
   const localize = useSelector((state) => state.localize);
@@ -35,6 +37,8 @@ export const VideoCallContextProvider = ({ children }) => {
   const [room, setRoom] = useState(undefined);
   const [participants, setParticipants] = useState([]);
   const [invitingParticipants, setInvitingParticipants] = useState([]);
+  const endedMsg = isVideoCall ? CALL_STATUS.VIDEO_ENDED : CALL_STATUS.AUDIO_ENDED;
+  const missedMsg = isVideoCall ? CALL_STATUS.VIDEO_MISSED : CALL_STATUS.AUDIO_MISSED;
 
   useEffect(() => {
     if (room) {
@@ -128,11 +132,13 @@ export const VideoCallContextProvider = ({ children }) => {
     }
   }, [room, videoCall, participants, hasParticipantInviting]);
 
-  const handleSendMessage = (_id, rid, identity, msg) => {
+  // Returns whether the message was sent. The notification waits until the server has the message: otherwise it would
+  // ring someone for a call message that doesn't exist. onFailed runs if a sent message is then refused, or its
+  // connection closes before the server answers.
+  const handleSendMessage = (_id, rid, identity, msg, onFailed) => {
     const newMessage = { _id, rid, msg };
 
-    sendNewMessage(chatSocket, newMessage, profile.id);
-    handlePodcastNotification(_id, rid, identity, msg);
+    return sendNewMessage(chatSocket, newMessage, () => handlePodcastNotification(_id, rid, identity, msg), onFailed);
   };
 
   const handleUpdateMessage = (_id, rid, msg) => {
@@ -171,15 +177,16 @@ export const VideoCallContextProvider = ({ children }) => {
 
   const handleDeclineCall = () => {
     if (room?.name === authUserId) {
-      const msg = videoCall.status === CALL_STATUS.AUDIO_STARTED ? CALL_STATUS.AUDIO_ENDED : CALL_STATUS.VIDEO_ENDED;
+      const msg = endedMsg;
 
       if (participants.length) {
-        participants.map(participant => {
+        participants.forEach(participant => {
           const chatRoom = chatRooms.find(item => participant.identity.includes(item.u.username + '###'));
           if (chatRoom) {
             const _id = generateHash();
             const rid = chatRoom.rid;
-            const identity = chatRoom.name;
+            // Notifications are addressed by username; the room's name is the person's display name.
+            const identity = chatRoom.u.username;
 
             handleSendMessage(_id, rid, identity, msg);
           }
@@ -192,9 +199,10 @@ export const VideoCallContextProvider = ({ children }) => {
       }
 
       if (invitingParticipants.length) {
-        const msg = videoCall.status === CALL_STATUS.AUDIO_STARTED ? CALL_STATUS.AUDIO_MISSED : CALL_STATUS.VIDEO_MISSED;
+        invitingParticipants.forEach(participant => {
+          // Missed as the kind of call the invitation rang for.
+          const msg = participant.missedMsg ?? missedMsg;
 
-        invitingParticipants.map(participant => {
           // Send missed call chat message to inviting participant
           handleUpdateMessage(participant._id, participant.rid, msg);
 
@@ -210,19 +218,22 @@ export const VideoCallContextProvider = ({ children }) => {
       const rid = videoCall.rid;
 
       if (callAccessToken) {
-        const msg = videoCall.status === CALL_STATUS.AUDIO_STARTED ? CALL_STATUS.AUDIO_ENDED : CALL_STATUS.VIDEO_ENDED;
+        const msg = endedMsg;
 
         // Send ended call chat message
         handleUpdateMessage(_id, rid, msg);
       } else {
         const chatRoom = chatRooms.find(cr => cr.rid === videoCall.rid);
-        const msg = videoCall.status === CALL_STATUS.AUDIO_STARTED ? CALL_STATUS.AUDIO_MISSED : CALL_STATUS.VIDEO_MISSED;
+        const msg = missedMsg;
 
         // Send missed call chat message
         handleUpdateMessage(_id, rid, msg);
 
-        // Send missed call notification
-        handlePodcastNotification(_id, rid, hasStartedCall ? chatRoom.u.username : profile.identity, msg);
+        // Send missed call notification; skip it if the callee's chat room is not loaded, as there is no one to address.
+        const identity = hasStartedCall ? chatRoom?.u.username : profile.identity;
+        if (identity) {
+          handlePodcastNotification(_id, rid, identity, msg);
+        }
       }
     }
 
@@ -262,7 +273,8 @@ export const VideoCallContextProvider = ({ children }) => {
       handleAddParticipants,
       handleAddInvitingParticipants,
       handleAddRoom,
-      toggleInvitation
+      toggleInvitation,
+      missedMsg
     }}>
       {children}
     </VideoCallContext.Provider>
@@ -270,5 +282,6 @@ export const VideoCallContextProvider = ({ children }) => {
 };
 
 VideoCallContextProvider.propTypes = {
+  isVideoCall: PropTypes.bool,
   children: PropTypes.node
 };

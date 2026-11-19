@@ -25,6 +25,7 @@ import { getOrganizationTherapistAndMaxSms } from 'store/organization/actions';
 import CreatePatient from 'views/Patient/create';
 import Dialog from 'components/Dialog';
 import {
+  abandonUnsentCall,
   getChatRooms,
   selectRoom,
   setIsOnChatPage,
@@ -141,12 +142,13 @@ const PatientInfo = ({ id, translate }) => {
     }
   }, [therapist]);
 
+  // Depends on the room count, not the array: an empty result stores a new [] that would request the rooms again.
   useEffect(() => {
     if (authToken && therapist && therapist.chat_user_id && therapist.chat_rooms.length && chatRooms.length === 0 && countries.length) {
       dispatch(getChatRooms());
     }
     dispatch(setIsOnChatPage(false));
-  }, [dispatch, authToken, therapist, chatRooms, countries]);
+  }, [dispatch, authToken, therapist, chatRooms.length, countries]);
 
   const handleEdit = (id) => {
     setEditId(id);
@@ -229,36 +231,41 @@ const PatientInfo = ({ id, translate }) => {
 
   const handleSelectRoomToCall = () => {
     if (id && patient) {
-      const findIndex = chatRooms.findIndex(r => r.u._id === patient.chat_user_id);
-      const _id = generateHash();
-      const rid = chatRooms[findIndex].rid;
-      const identity = chatRooms[findIndex].u.username;
-      const title = therapist.first_name + ' ' + therapist.last_name;
-      const msg = CALL_STATUS.AUDIO_STARTED;
+      const chatRoom = chatRooms.find(r => r.u._id === patient.chat_user_id);
 
-      if (findIndex !== -1 && patient.enabled) {
-        const newMessage = {
-          _id,
-          rid,
-          msg
-        };
+      if (chatRoom && patient.enabled) {
+        const _id = generateHash();
+        const { rid } = chatRoom;
+        const msg = CALL_STATUS.AUDIO_STARTED;
         const notification = {
           _id,
           rid,
-          identity,
-          title,
+          identity: chatRoom.u.username,
+          title: therapist.first_name + ' ' + therapist.last_name,
           body: msg,
           translatable: false
         };
 
-        sendNewMessage(chatSocket, newMessage, therapist.id);
-        dispatch(selectRoom(chatRooms[findIndex]));
-        dispatch(sendPodcastNotification(notification));
+        // The calling screen works on the call message the server sends back, so it only opens once the message is
+        // sent; and the patient is only notified once the server has it, rather than rung for a call that doesn't exist.
+        // If the server then refuses it or never answers, the calling screen closes again.
+        const isSent = sendNewMessage(
+          chatSocket,
+          { _id, rid, msg },
+          () => dispatch(sendPodcastNotification(notification)),
+          () => dispatch(abandonUnsentCall(_id))
+        );
+        if (!isSent) {
+          dispatch(showErrorNotification('toast_title.error_message', 'error_message.server_error'));
+          return;
+        }
+
+        dispatch(selectRoom(chatRoom));
         dispatch(mutation.setHasStartedCallSuccess(true));
         dispatch(mutation.showIncomingCallSuccess(true));
-        loadMessagesInRoom(chatSocket, chatRooms[findIndex].rid, therapist.id);
+        loadMessagesInRoom(chatSocket, rid, therapist.id);
         setTimeout(() => {
-          markMessagesAsRead(chatSocket, chatRooms[findIndex].rid, therapist.id);
+          markMessagesAsRead(chatSocket, rid, therapist.id);
         }, 1000);
         navigate(ROUTES.CHAT_OR_CALL);
       } else {

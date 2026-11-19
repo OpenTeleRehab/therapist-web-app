@@ -25,8 +25,15 @@ export const isValidFileSize = (fileSize, maxFileSize = 0) => {
   return fileSize <= defaultMaxSize;
 };
 
-export const isValidFileMineType = (fileMineType) => {
-  return fileMineType.includes('video') || fileMineType.includes('image');
+// SVG can carry scripts, so it is not accepted as an image attachment.
+const DISALLOWED_MIME_TYPES = ['image/svg+xml'];
+
+// Match the top-level type only: `includes('image')` also let through e.g. application/x-apple-diskimage.
+export const isValidFileMineType = (fileMineType = '') => {
+  if (DISALLOWED_MIME_TYPES.includes(fileMineType)) {
+    return false;
+  }
+  return fileMineType.startsWith('image/') || fileMineType.startsWith('video/');
 };
 
 export const downloadFile = async (path) => {

@@ -1,28 +1,34 @@
 import React, { useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useVideoCallContext } from '../../../../../context/VideoCallContext';
-import { CALL_STATUS } from '../../../../../variables/rocketchat';
+import { mutation } from '../../../../../store/rocketchat/mutations';
 import PropTypes from 'prop-types';
 import useTranslate from '../../../../../hooks/useTranslate';
 import CallingControls from './CallingControls';
 
 const CallingScreen = ({ isVideoOn, setIsVideoOn, isAudioOn, setIsAudioOn }) => {
   const translate = useTranslate();
+  const dispatch = useDispatch();
   const callTimeout = useRef(null);
   const { authUserId, videoCall, selectedRoom } = useSelector(state => state.rocketchat);
-  const { handleUpdateMessage } = useVideoCallContext();
+  // missedMsg follows the kind of call it started as, which videoCall.status stops saying once it moves on from started.
+  const { handleUpdateMessage, missedMsg } = useVideoCallContext();
 
   useEffect(() => {
     callTimeout.current = setTimeout(() => {
-      const _id = videoCall._id;
-      const rid = videoCall.rid;
-      const msg = videoCall.status === CALL_STATUS.AUDIO_STARTED ? CALL_STATUS.AUDIO_MISSED : CALL_STATUS.VIDEO_MISSED;
+      // The call message this user sent never came back, so there is no call to mark missed. Close the screen rather
+      // than leave it up for good.
+      if (!videoCall) {
+        dispatch(mutation.showIncomingCallSuccess(false));
+        dispatch(mutation.setHasStartedCallSuccess(false));
+        return;
+      }
 
-      handleUpdateMessage(_id, rid, msg);
+      handleUpdateMessage(videoCall._id, videoCall.rid, missedMsg);
     }, 60000);
 
     return () => {
-      clearInterval(callTimeout.current);
+      clearTimeout(callTimeout.current);
     };
   }, [videoCall]);
 
