@@ -183,10 +183,10 @@ const AdherenceTab = () => {
                         {
                           completedExercises[key].map(exercise => {
                             return (
-                              <div className="col-sm-6" key={index}>
+                              <div className="col-sm-6" key={exercise.id}>
                                 <span className="text-primary fw-bold">{exercise.title}</span>
                                 <ul className="ps-3 pt-3">
-                                  <li><span className="fw-bold">{translate('common.completed')}:</span> {exercise.sets || 0} {translate('common.sets')}, {exercise.reps || 0} {translate('common.reps')}</li>
+                                  <li><span className="fw-bold">{translate('common.completed')}:</span> {exercise.completed_sets || 0} {translate('common.sets')}, {exercise.completed_reps || 0} {translate('common.reps')}</li>
                                   <li><span className="fw-bold">{translate('common.pain_level')}:</span> {exercise.pain_level || 0}</li>
                                 </ul>
                               </div>

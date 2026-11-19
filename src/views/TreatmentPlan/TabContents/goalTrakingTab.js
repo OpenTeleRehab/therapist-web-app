@@ -16,6 +16,10 @@ const GoalTrackingTab = () => {
 
   const graphOptions = {
     aspectRatio: 30 / 7,
+    scales: {
+      // Patients rate from 0 to 10: a fixed axis keeps the "no" and "extreme satisfaction" labels true.
+      y: { min: 0, max: 10, ticks: { stepSize: 2 } }
+    },
     plugins: {
       legend: {
         display: false
