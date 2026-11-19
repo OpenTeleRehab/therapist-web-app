@@ -47,15 +47,22 @@ export const getChatRooms = () => async (dispatch, getState) => {
 
     // One call each for presence and last messages; per-room calls hit Rocket.Chat's rate limit.
     const directRooms = Array.isArray(subscriptions) ? subscriptions.filter(room => room.t === 'd') : [];
-    const partnerIds = directRooms.map(room => room.rid.replace(authUserId, ''));
+    // Direct room ids are opaque since Rocket.Chat 8, but a subscription's name is always the partner's username.
+    const findDirectRoom = (identity) => directRooms.find(room => room.name === identity);
+    const patients = data.data ?? [];
+    const therapists = (dataTherapist.data ?? []).filter(item => item.id !== profile.id);
+    const phcWorkers = (dataPhcWorker.data ?? []).filter(item => item.id !== profile.id);
+    const partnerIds = [...patients, ...therapists, ...phcWorkers]
+      .filter(user => user.chat_user_id && findDirectRoom(user.identity))
+      .map(user => user.chat_user_id);
     const presence = partnerIds.length ? await Rocketchat.getUsersPresence(partnerIds, authUserId, authToken) : {};
     const rooms = directRooms.length ? await Rocketchat.getRooms(authUserId, authToken) : {};
     const statuses = _.fromPairs((presence?.users ?? []).map(user => [user._id, user.status]));
     const lastMessages = _.fromPairs((rooms?.update ?? []).map(room => [room._id, room.lastMessage]));
 
-    for (const user of data.data ?? []) {
-      if (user.chat_user_id && subscriptions.length) {
-        const subscription = subscriptions.find(room => room.rid.includes(user.chat_user_id));
+    for (const user of patients) {
+      if (user.chat_user_id) {
+        const subscription = findDirectRoom(user.identity);
 
         if (subscription) {
           chatRooms.push({
@@ -74,9 +81,8 @@ export const getChatRooms = () => async (dispatch, getState) => {
       }
     }
 
-    const therapists = dataTherapist.data ?? [];
-    for (const therapist of therapists.filter(item => item.id !== profile.id)) {
-      const subscription = subscriptions.find(room => room.rid.includes(therapist.chat_user_id));
+    for (const therapist of therapists) {
+      const subscription = findDirectRoom(therapist.identity);
 
       if (subscription) {
         chatRooms.push({
@@ -94,9 +100,8 @@ export const getChatRooms = () => async (dispatch, getState) => {
       }
     }
 
-    const phcWorker = dataPhcWorker.data ?? [];
-    for (const therapist of phcWorker.filter(item => item.id !== profile.id)) {
-      const subscription = subscriptions.find(room => room.rid.includes(therapist.chat_user_id));
+    for (const therapist of phcWorkers) {
+      const subscription = findDirectRoom(therapist.identity);
 
       if (subscription) {
         chatRooms.push({
