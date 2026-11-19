@@ -215,7 +215,7 @@ export const VideoCallContextProvider = ({ children }) => {
         // Send ended call chat message
         handleUpdateMessage(_id, rid, msg);
       } else {
-        const chatRoom = chatRooms.find(cr => cr.u._id === videoCall.rid.replace(videoCall.u._id, ''));
+        const chatRoom = chatRooms.find(cr => cr.rid === videoCall.rid);
         const msg = videoCall.status === CALL_STATUS.AUDIO_STARTED ? CALL_STATUS.AUDIO_MISSED : CALL_STATUS.VIDEO_MISSED;
 
         // Send missed call chat message
