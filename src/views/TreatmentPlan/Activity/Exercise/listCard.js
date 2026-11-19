@@ -62,7 +62,7 @@ const ListExerciseCard = ({ translate, exerciseIds, customExercises, onSelection
     <>
       {exerciseIds.map(id => {
         const exercise =
-          _.find(activities, { activity_id: id, day, week }) ||
+          _.find(activities, { type: 'exercise', activity_id: id, day, week }) ||
           (previewData && previewData.exercises ? _.find(previewData.exercises, { id }) : undefined);
 
         if (!exercise) {
