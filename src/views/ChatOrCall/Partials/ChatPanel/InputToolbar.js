@@ -75,7 +75,13 @@ const InputToolbar = (props) => {
   };
 
   const onAttachmentChangeHandler = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    // Reset so picking the same file again still fires a change. The File object stays readable.
+    e.target.value = '';
+    // Chrome fires a change with no file when the picker is cancelled after an earlier pick.
+    if (!file) {
+      return false;
+    }
     const fileSize = toMB(file.size).toFixed(2);
     const fileMineType = file.type;
     const isValidSize = isValidFileSize(fileSize);
@@ -146,7 +152,7 @@ const InputToolbar = (props) => {
           )}
         </div>
         {showAttachment && (
-          <Button as={Button} variant="light" className="chat-add-attachment-btn position-relative p-0" onKeyPress={(event) => event.key === 'Enter' && document.getElementById('file').click()}>
+          <Button as={Button} variant="primary" className="chat-add-attachment-btn position-relative p-0" onKeyPress={(event) => event.key === 'Enter' && document.getElementById('file').click()}>
             <input
               type="file"
               name="attachments"
@@ -156,7 +162,7 @@ const InputToolbar = (props) => {
               aria-label="Attachment"
               id="file"
             />
-            <ImAttachment size={20} color="#858585" />
+            <ImAttachment size={20} color="currentColor" />
             <span className="d-none d-md-block">{props.translate('common.attach_file')}</span>
           </Button>
         )}

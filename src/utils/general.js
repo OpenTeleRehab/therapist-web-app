@@ -22,7 +22,7 @@ export const formatDate = (date) => {
 };
 
 export const getMessage = (message, authUserId = '', authToken = '') => {
-  const { _id, rid, msg, _updatedAt, u, unread, attachments, file } = message;
+  const { _id, rid, msg, ts, _updatedAt, u, unread, attachments, file } = message;
   let attachment = null;
   let type = CHAT_TYPES.TEXT;
   if (file && attachments) {
@@ -56,6 +56,8 @@ export const getMessage = (message, authUserId = '', authToken = '') => {
     _id,
     rid,
     msg,
+    // When the message was sent; unlike _updatedAt, an edit doesn't change it. Compared against rooms.get's last message.
+    ts: ts?.$date ? new Date(ts.$date) : ts,
     _updatedAt: _updatedAt.$date ? new Date(_updatedAt.$date) : _updatedAt,
     u: { _id: u._id },
     received: true,

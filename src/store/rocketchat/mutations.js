@@ -52,9 +52,39 @@ const updateUnreadSuccess = (data) => ({
   data
 });
 
-const getMessagesForSelectedRoomSuccess = (data) => ({
+// The room's latest messages, replacing those shown. hasOlder: whether the room has messages before them.
+const getMessagesForSelectedRoomSuccess = (data, hasOlder = false) => ({
   type: 'GET_MESSAGES_FOR_SELECTED_ROOM_SUCCESS',
+  data,
+  hasOlder
+});
+
+// Messages from before the oldest one shown.
+const prependOlderMessagesSuccess = (data, hasOlder) => ({
+  type: 'PREPEND_OLDER_MESSAGES_SUCCESS',
+  data,
+  hasOlder
+});
+
+const setLoadingOlderMessagesSuccess = (data) => ({
+  type: 'SET_LOADING_OLDER_MESSAGES_SUCCESS',
   data
+});
+
+const addPendingMessageSuccess = (data) => ({
+  type: 'ADD_PENDING_MESSAGE_SUCCESS',
+  data
+});
+
+const updatePendingMessageSuccess = (_id, changes) => ({
+  type: 'UPDATE_PENDING_MESSAGE_SUCCESS',
+  data: { _id, changes }
+});
+
+// The server stored the message under serverId (or under an unknown id when serverId is undefined).
+const confirmPendingMessageSuccess = (_id, serverId) => ({
+  type: 'CONFIRM_PENDING_MESSAGE_SUCCESS',
+  data: { _id, serverId }
 });
 
 const appendNewMessageSuccess = (data) => ({
@@ -116,7 +146,12 @@ export const mutation = {
   selectRoomSuccess,
   updateUnreadSuccess,
   getMessagesForSelectedRoomSuccess,
+  prependOlderMessagesSuccess,
+  setLoadingOlderMessagesSuccess,
   appendNewMessageSuccess,
+  addPendingMessageSuccess,
+  updatePendingMessageSuccess,
+  confirmPendingMessageSuccess,
   updateLastMessageSuccess,
   setIsOnChatPageSuccess,
   updateChatUserStatusSuccess,
