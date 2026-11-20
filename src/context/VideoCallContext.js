@@ -146,7 +146,7 @@ export const VideoCallContextProvider = ({ isVideoCall = false, children }) => {
   };
 
   const handlePodcastNotification = (_id, rid, identity, msg) => {
-    const title = profile.first_name + ' ' + profile.last_name;
+    const title = profile.last_name + ' ' + profile.first_name;
     const notification = {
       _id,
       rid,

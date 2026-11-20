@@ -67,7 +67,7 @@ const ChatOrCall = ({ translate }) => {
   const handleSendMessage = (msg, _id = generateHash(), onFailed) => {
     const rid = selectedRoom.rid;
     const identity = selectedRoom.u.username;
-    const title = therapist.first_name + ' ' + therapist.last_name;
+    const title = therapist.last_name + ' ' + therapist.first_name;
     const newMessage = { _id, rid, msg };
 
     // Notify only once the server has the message: a refused one would send the patient to nothing, and each retry
