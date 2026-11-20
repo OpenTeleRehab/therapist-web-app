@@ -38,6 +38,7 @@ import { END_POINTS } from 'variables/endPoint';
 import { renderLeadAndSupplementPhcWorkers } from 'utils/phcWorker';
 import { useKeycloak } from '@react-keycloak/web';
 import { renderLeadAndSupplementTherapists } from 'utils/therapist';
+import { REFERRAL_STATUS, TRANSFER_STATUS } from '../../variables/patient';
 
 const VIEW_PATIENT = 'patient';
 const VIEW_TRANSFER = 'transfer';
@@ -282,9 +283,9 @@ const Patient = () => {
                   health_condition_groups: user.healthConditionGroups,
                   health_conditions: user.healthConditions,
                   notification,
-                  transfer: transfer && transfer.from_therapist_id === therapist.id && <Badge pill bg="warning">{translate(`transfer.status.${transfer.status}`)}</Badge>,
+                  transfer: transfer && transfer.from_therapist_id === therapist.id && <Badge pill bg={TRANSFER_STATUS[transfer.status]}>{translate(`transfer.status.${transfer.status}`)}</Badge>,
                   referred_by: user.referred_by,
-                  referral_status: user.referral_status && <Badge pill bg="warning">{translate(`referral.status.${user.referral_status}`)}</Badge>
+                  referral_status: user.referral_status && <Badge pill bg={REFERRAL_STATUS[user.referral_status]}>{translate(`referral.status.${user.referral_status}`)}</Badge>
                 };
               })}
             />
