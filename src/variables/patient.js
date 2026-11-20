@@ -1,10 +1,10 @@
 export const TRANSFER_STATUS = {
-  invited: 'transfer-invited',
-  accepted: 'primary',
-  declined: 'danger'
+  INVITED: 'invited',
+  ACCEPTED: 'primary',
+  DECLINED: 'danger'
 };
 
 export const REFERRAL_STATUS = {
   INVITED: 'invited',
-  DECLINED: 'declined',
+  DECLINED: 'danger',
 };

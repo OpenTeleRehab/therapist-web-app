@@ -283,9 +283,9 @@ const Patient = () => {
                   health_condition_groups: user.healthConditionGroups,
                   health_conditions: user.healthConditions,
                   notification,
-                  transfer: transfer && transfer.from_therapist_id === therapist.id && <Badge pill bg={TRANSFER_STATUS[transfer.status]}>{translate(`transfer.status.${transfer.status}`)}</Badge>,
+                  transfer: transfer && transfer.from_therapist_id === therapist.id && <Badge pill bg={TRANSFER_STATUS[transfer.status?.toUpperCase()]}>{translate(`transfer.status.${transfer.status}`)}</Badge>,
                   referred_by: user.referred_by,
-                  referral_status: user.referral_status && <Badge pill bg={REFERRAL_STATUS[user.referral_status]}>{translate(`referral.status.${user.referral_status}`)}</Badge>
+                  referral_status: user.referral_status && <Badge pill bg={REFERRAL_STATUS[user.referral_status?.toUpperCase()]}>{translate(`referral.status.${user.referral_status}`)}</Badge>
                 };
               })}
             />
