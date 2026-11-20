@@ -146,7 +146,7 @@ const ChatPanel = ({
   const handleSendPodcastNotification = (therapist, selectedRoom, body, translatable) => {
     const notification = {
       identity: selectedRoom.u.username,
-      title: therapist.first_name + ' ' + therapist.last_name,
+      title: therapist.last_name + ' ' + therapist.first_name,
       body: body,
       translatable: translatable
     };
