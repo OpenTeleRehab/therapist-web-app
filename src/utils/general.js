@@ -33,7 +33,8 @@ export const getMessage = (message, authUserId = '', authToken = '') => {
     attachment = {
       title: file.name,
       type: file.type,
-      caption: attachedFile.description || ''
+      // Rocket.Chat 8 saves the caption of an image as image_alt, and of any other file as description.
+      caption: attachedFile.description || attachedFile.image_alt || ''
     };
 
     if (file.type.startsWith('image/')) {
