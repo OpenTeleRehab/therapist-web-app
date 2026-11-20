@@ -37,14 +37,15 @@ export const getMessage = (message, authUserId = '', authToken = '') => {
       caption: attachedFile.description || attachedFile.image_alt || ''
     };
 
+    // Rocket.Chat 8 posts an image it can't process (AVIF) as a plain file, with only title_link
     if (file.type.startsWith('image/')) {
-      attachment.url = encodeURI(`${baseUrl}${attachedFile.image_url}${authParams}`);
+      attachment.url = encodeURI(`${baseUrl}${attachedFile.image_url ?? attachedFile.title_link}${authParams}`);
       attachment.height = attachedFile?.image_dimensions?.height ?? 360;
       attachment.width = attachedFile?.image_dimensions?.width ?? 480;
       type = CHAT_TYPES.IMAGE;
     }
     if (file.type.startsWith('video/')) {
-      attachment.url = encodeURI(`${baseUrl}${attachedFile.video_url}${authParams}`);
+      attachment.url = encodeURI(`${baseUrl}${attachedFile.video_url ?? attachedFile.title_link}${authParams}`);
       type = CHAT_TYPES.VIDEO;
     }
     if (file.type === 'application/octet-stream') {
