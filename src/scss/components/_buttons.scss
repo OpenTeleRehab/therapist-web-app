@@ -36,6 +36,7 @@
 	}
 
 	&-light-blue {
+		--#{$prefix}btn-disabled-bg: #{$blue-light};
 		background-color: $blue-light;
 		padding: 0;
 	}
@@ -56,6 +57,10 @@
 				bottom: -2px;
 				height: 18px;
 				width: 18px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0;
 			}
 		}
 	}
@@ -94,5 +99,15 @@
 				}
 			}
 		}
+	}
+}
+
+// Match Bootstrap 4's button text color (see yiq-contrast in custom.scss).
+@each $color, $value in $theme-colors {
+	.btn-#{$color} {
+		--#{$prefix}btn-color: #{yiq-contrast($value)};
+		--#{$prefix}btn-hover-color: #{yiq-contrast($value)};
+		--#{$prefix}btn-active-color: #{yiq-contrast($value)};
+		--#{$prefix}btn-disabled-color: #{yiq-contrast($value)};
 	}
 }

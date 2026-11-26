@@ -87,28 +87,21 @@ a {
 	padding: 3px 10px;
 	width: 100%;
 
-	.custom-control-label {
-		text-indent: -9999px;
-
-		&:before,
-		&:after {
-			cursor: pointer;
-			left: -20px;
-			height: 20px;
-			width: 20px;
-		}
-
-		&:before {
-			border-color: $primary;
-		}
+	.form-check {
+		margin-bottom: 0;
 	}
 
-	.custom-checkbox {
-		.custom-control-label {
-			&:before {
-				border-radius: 50%;
-			}
-		}
+	.form-check-input {
+		cursor: pointer;
+		height: 20px;
+		width: 20px;
+		margin-top: 0;
+		border-color: $primary;
+		border-radius: 50%;
+	}
+
+	.form-check-label {
+		@include visually-hidden();
 	}
 }
 
@@ -131,10 +124,35 @@ a {
 	color: $white;
 }
 
+// Center the icon exactly; as inline content it sat ~1.5px low in the round button.
+.remove-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
 .question-card {
 	.card-header {
 		background-color: $blue-light-2;
 	}
+
+	.form-check-input:disabled,
+	.form-check-input:disabled ~ .form-check-label,
+	.form-check-input[disabled] ~ .form-check-label {
+		opacity: 1;
+	}
+
+	// Image remove button sits on the image's top-right corner.
+	.question-image {
+		display: table;
+		max-width: 50%;
+
+		.remove-btn-wrapper {
+			top: -10px;
+			right: -10px;
+		}
+	}
+
 	.remove-btn {
 		background-color: $white;
 		width: 25px;

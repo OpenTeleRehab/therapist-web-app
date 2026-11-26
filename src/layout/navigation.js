@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { Link, NavLink, withRouter } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Badge, Dropdown, Nav, Navbar } from 'react-bootstrap';
 import * as ROUTES from 'variables/routes';
 import PropTypes from 'prop-types';
@@ -20,13 +20,12 @@ const Navigation = ({ translate }) => {
   const { chatRooms, isChatConnected, subscribeIds } = useSelector((state) => state.rocketchat);
   const { appointmentsWithPatients } = useSelector((state) => state.appointment);
   const [show, setShow] = useState(false);
-  const { data: { data: appointments = {} } = {} } = useList(
-    END_POINTS.APPOINTMENTS,
-    {
-      now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss'),
-      date: moment().locale('en').format(settings.date_format)
-    }
-  );
+  // Computed once: these params are the query key, so a changing timestamp would refetch on re-render.
+  const [appointmentParams] = useState(() => ({
+    now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss'),
+    date: moment().locale('en').format(settings.date_format)
+  }));
+  const { data: { data: appointments = {} } = {} } = useList(END_POINTS.APPOINTMENTS, appointmentParams);
 
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
@@ -85,14 +84,14 @@ const Navigation = ({ translate }) => {
           />
         </Link>
       </Navbar.Brand>
-      <span className="portal-name ml-3">
+      <span className="portal-name ms-3">
         {translate('portal.name')}
       </span>
       <Navbar.Toggle aria-controls="basic-navbar-nav ml-auto"/>
       <Navbar.Collapse id="basic-navbar-nav">
-        <Nav className="ml-auto" variant="pills">
+        <Nav className="ms-auto" variant="pills">
           <NavLink
-            exact
+            end
             to={ROUTES.DASHBOARD}
             key="nav-dashboard"
             className="d-flex align-items-center nav-link"
@@ -118,7 +117,7 @@ const Navigation = ({ translate }) => {
             key='nav-appointment'
             className={
               `d-flex align-items-center
-              ${appointmentsWithPatients.upcomingAppointments > 0 || appointments.upcomingAppointments > 0 ? 'pr-5' : ''}
+              ${appointmentsWithPatients.upcomingAppointments > 0 || appointments.upcomingAppointments > 0 ? 'pe-5' : ''}
               nav-link${navClassesAppointments}`
             }
           >
@@ -126,9 +125,9 @@ const Navigation = ({ translate }) => {
               {translate('appointment')}
               {(appointmentsWithPatients.upcomingAppointments > 0 ||
                 appointments.upcomingAppointments > 0) && (
-                <span className="ml-1 d-inline-flex align-items-center">
+                <span className="ms-1 d-inline-flex align-items-center">
                   <Badge
-                    variant="danger"
+                    bg="danger"
                     className={`circle text-light d-md-block${badgeClassesAppointments}`}
                   >
                     {(appointmentsWithPatients.upcomingAppointments ?? 0) +
@@ -146,7 +145,7 @@ const Navigation = ({ translate }) => {
             >
               {translate('chat_or_call')}
               {unreadMessage > 0 && (
-                <Badge variant="danger" className={`circle text-light d-md-block${badgeClassesUnread}`}>
+                <Badge bg="danger" className={`circle text-light d-md-block${badgeClassesUnread}`}>
                   {unreadMessage}
                 </Badge>
               )}
@@ -161,7 +160,7 @@ const Navigation = ({ translate }) => {
                 {profile.email}
               </Dropdown.Toggle>
 
-              <Dropdown.Menu alignRight={true}>
+              <Dropdown.Menu align="end">
                 <Dropdown.Item as={Link} to={ROUTES.PROFILE}>{translate('profile.setting')}</Dropdown.Item>
                 <Dropdown.Item as={Link} to={ROUTES.FAQ}>{translate('profile.faq')}</Dropdown.Item>
                 <Dropdown.Item as={Link} to={ROUTES.TC}>{translate('profile.tc')}</Dropdown.Item>
@@ -191,4 +190,4 @@ Navigation.propTypes = {
   translate: PropTypes.func
 };
 
-export default withRouter(Navigation);
+export default Navigation;

@@ -55,13 +55,13 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
         <Toast.Header>
           {
             color === 'success' &&
-            <BsCheckCircle size={22} className="mr-2" />
+            <BsCheckCircle size={22} className="me-2" />
           }
           {
             color === 'danger' &&
-            <BsXCircle size={22} className="mr-2" />
+            <BsXCircle size={22} className="me-2" />
           }
-          <strong className="mr-auto">
+          <strong className="me-auto">
             {title}
           </strong>
         </Toast.Header>

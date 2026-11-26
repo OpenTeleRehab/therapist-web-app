@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import { Card } from 'react-bootstrap';
+import 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
 import _ from 'lodash';
 
@@ -14,8 +15,15 @@ const GoalTrackingTab = () => {
   const [numberOfWeeks, setNumberOfWeeks] = useState([]);
 
   const graphOptions = {
-    legend: {
-      display: false
+    aspectRatio: 30 / 7,
+    scales: {
+      // Patients rate from 0 to 10: a fixed axis keeps the "no" and "extreme satisfaction" labels true.
+      y: { min: 0, max: 10, ticks: { stepSize: 2 } }
+    },
+    plugins: {
+      legend: {
+        display: false
+      }
     }
   };
 
@@ -24,6 +32,7 @@ const GoalTrackingTab = () => {
     backgroundColor: 'rgba(255, 135, 71, 0.5)',
     borderColor: '#E35205',
     borderWidth: 4,
+    tension: 0.4,
     data: []
   };
 
@@ -60,7 +69,7 @@ const GoalTrackingTab = () => {
             return (
               <Card key={i} className="mb-3">
                 <Card.Header as="h5" className="bg-blue-light-2 text-primary">
-                  <span className="text-dark mr-1">
+                  <span className="text-dark me-1">
                     {translate('treatment_plan.goal.number', { number: i + 1 })}:
                   </span>
                   {goal.title}
@@ -70,7 +79,6 @@ const GoalTrackingTab = () => {
                     {translate('treatment_plan.goal.extreme_satisfaction')}
                   </span>
                   <Line
-                    height={70}
                     options={graphOptions}
                     data={{ datasets: [{ ...datasets, data }], labels }}
                   />

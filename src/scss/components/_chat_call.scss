@@ -80,7 +80,7 @@
   }
   &-message {
     &-panel {
-      background-color: theme-color('light');
+      background-color: map-get($theme-colors, 'light');
       overflow: hidden;
       @include media-breakpoint-up(md) {
         height: calc(100vh - 4.40rem);
@@ -178,19 +178,24 @@
     width: 50px;
     height: 50px;
     font-size: $font-size-sm;
-    background-color: $white;
     border-radius: $border-radius-lg;
     margin-left: 15px;
-    color: $gray-600;
-    border-color: $light;
-    &:hover,
+    cursor: pointer;
     &:focus {
-      color: $gray-600;
       box-shadow: none;
     }
+    // The transparent file input covers the button, so it decides the cursor.
     .upload-btn {
       width: 50px;
       height: 50px;
+      cursor: pointer;
+      // Kept separate: a browser drops the whole rule if it doesn't know one of the selectors.
+      &::file-selector-button {
+        cursor: pointer;
+      }
+      &::-webkit-file-upload-button {
+        cursor: pointer;
+      }
       @include media-breakpoint-up(md) {
         width: 100px;
       }

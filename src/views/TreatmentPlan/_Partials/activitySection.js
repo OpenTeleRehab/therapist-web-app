@@ -88,7 +88,7 @@ const ActivitySection = ({ weeks, setWeeks, startDate, activities, setActivities
     const elements = [];
     for (let i = 1; i <= weeks; i++) {
       elements.push(
-        <div className="position-relative mr-3" key={`week-tab-${i}`}>
+        <div className="position-relative me-3" key={`week-tab-${i}`}>
           <Button
             aria-label="Current week"
             variant={currentWeek === i ? 'primary' : 'outline-primary'}
@@ -195,8 +195,8 @@ const ActivitySection = ({ weeks, setWeeks, startDate, activities, setActivities
         <div className={'flex-fill flex-basic-0 d-flex flex-column align-items-center ' + (isEven ? 'bg-white' : 'bg-light') } key={`day-column-${i}`}>
           <div
             className={date.weekday() === 0 || date.weekday() === 6
-              ? 'font-weight-bold w-100 text-center text-uppercase py-2 activity-weekend-header-column-background'
-              : 'font-weight-bold w-100 text-center text-uppercase py-2 bg-light'}
+              ? 'fw-bold w-100 text-center text-uppercase py-2 activity-weekend-header-column-background'
+              : 'fw-bold w-100 text-center text-uppercase py-2 bg-light'}
           >
             {translate('common.day')} {i + 1}
             {date.isValid() && <small>({date.format(settings.date_format)})</small>}

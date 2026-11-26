@@ -11,6 +11,7 @@ import {
   Button,
   Accordion
 } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BsSearch,
@@ -137,7 +138,7 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
         <Col sm={5} md={4} lg={3} className="library-panel__filter">
           <Card bg="info">
             <Card.Header>
-              <Form.Group className="search-box-with-icon">
+              <Form.Group className="mb-3 search-box-with-icon">
                 <BsSearch className="search-icon" />
                 <Button
                   aria-label="Clear search"
@@ -157,9 +158,8 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
               </Form.Group>
             </Card.Header>
             <Card.Body>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Check
-                  custom
                   type="checkbox"
                   name="favorites_only"
                   label={translate('library.show_favorites_only')}
@@ -167,7 +167,6 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                   onChange={handleCheckBoxChange}
                 />
                 <Form.Check
-                  custom
                   type="checkbox"
                   name="my_contents_only"
                   className="mt-3"
@@ -176,7 +175,7 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                   onChange={handleCheckBoxChange}
                 />
               </Form.Group>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -192,15 +191,15 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                 {
                   exerciseCategoryTreeData.map(category => (
                     <Card key={category.value} className="mb-3 rounded">
-                      <Accordion.Toggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
-                        <span className="text-truncate pr-2">{category.label}</span>
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
+                      <AccordionToggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
+                        <span className="text-truncate pe-2">{category.label}</span>
+                        <div className="ms-auto text-nowrap">
+                          <span className="me-3">
                             {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
                           </span>
                           <ContextAwareToggle eventKey={category.value} />
                         </div>
-                      </Accordion.Toggle>
+                      </AccordionToggle>
                       <Accordion.Collapse eventKey={category.value}>
                         <Card.Body>
                           <CheckboxTree
@@ -254,7 +253,6 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                             onChange={(e) => {
                               onSectionChange(e.currentTarget.checked, exercise.id); setShowPreview(true);
                             }}
-                            custom={true}
                             disabled={oldSelectedExercises.includes(exercise.id) && !isOwnCreated}
                             label={`exercise-${exercise.id}`}
                           />
@@ -266,7 +264,6 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                             onChange={(e) => {
                               onSectionChange(e.currentTarget.checked, exercise.id); setShowPreview(true);
                             }}
-                            custom={true}
                             disabled={oldSelectedExercises.includes(exercise.id) && !isOwnCreated}
                             label={`exercise-${exercise.id}`}
                           />
@@ -278,7 +275,7 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                           {
                             exercise.files.length > 0 && (
                               exercise.files[0].fileType === 'audio/mpeg' ? (
-                                <div className="w-100 pt-5 pl-3 pr-3">
+                                <div className="w-100 pt-5 ps-3 pe-3">
                                   <audio controls className="w-100">
                                     <source src={`${process.env.REACT_APP_ADMIN_API_BASE_URL}/file/${exercise.files[0].id}`} type="audio/ogg" />
                                   </audio>
@@ -295,7 +292,7 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                               exercise.title.length <= 50
                                 ? <h5 className="card-title">
                                   {therapistId === exercise.therapist_id && (
-                                    <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                    <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                                   )}
                                   { exercise.title }
                                 </h5>
@@ -305,7 +302,7 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                                   >
                                     <h5 className="card-title">
                                       {therapistId === exercise.therapist_id && (
-                                        <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                        <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                                       )}
                                       { exercise.title }
                                     </h5>

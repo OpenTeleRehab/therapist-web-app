@@ -95,7 +95,7 @@ const Message = ({ show, handleClose, patientId, phone, handleCheckMaxSms, reach
                     <MessageText text={message} />
                     <div className="d-flex flex-row align-items-center justify-content-end chat-message-info">
                       <span className="chat-message-time">{moment.utc(created_at).local().format('LT')}</span>
-                      <span className="chat-message-received ml-1 pb-1">
+                      <span className="chat-message-received ms-1 pb-1">
                         {sentAt ? (
                           <GiCheckMark size={10} color="#FFFFFF" />
                         ) : (

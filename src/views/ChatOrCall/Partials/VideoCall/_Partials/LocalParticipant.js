@@ -138,7 +138,7 @@ const LocalParticipant = ({
         <div className="participant-avatar">
           <FaUserCircle size={50} color="white" />
           <h6 className="mt-2 mb-0">
-            {profile.first_name} {profile.last_name}
+            {profile.last_name} {profile.first_name}
           </h6>
         </div>
       )}

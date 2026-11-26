@@ -10,7 +10,7 @@ import ListExerciseCard from '../../TreatmentPlan/Activity/Exercise/listCard';
 import ListEducationMaterialCard from '../../TreatmentPlan/Activity/EducationMaterial/listCard';
 import ListQuestionnaireCard from '../../TreatmentPlan/Activity/Questionnaire/listCard';
 import * as ROUTES from '../../../variables/routes';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import customColorScheme from '../../../utils/customColorScheme';
 import _ from 'lodash';
 
@@ -23,7 +23,7 @@ const PreviewList = ({
   const localize = useSelector((state) => state.localize);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const translate = getTranslate(localize);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const [activity, setActivity] = useState();
 
@@ -53,13 +53,13 @@ const PreviewList = ({
   }, [selectedExercises, selectedMaterials, selectedQuestionnaires]);
 
   const handleCreate = () => {
-    history.push({ pathname: ROUTES.LIBRARY_TREATMENT_PLAN_CREATE, state: { activity: activity } });
+    navigate(ROUTES.LIBRARY_TREATMENT_PLAN_CREATE, { state: { activity: activity } });
   };
 
   return (
     <>
       <Row>
-        <Col sm={5} md={4} lg={2} className={`library-preview pr-0 ${isShow ? 'show' : ''}`}>
+        <Col sm={5} md={4} lg={2} className={`library-preview pe-0 ${isShow ? 'show' : ''}`}>
           <div className="library-preview-header">
             <span className="icon">
               {isShow
@@ -74,7 +74,7 @@ const PreviewList = ({
               <ListEducationMaterialCard materialIds={selectedMaterials} onSelectionRemove={onMaterialRemove} therapistId={profile.id} />
               <ListQuestionnaireCard questionnaireIds={selectedQuestionnaires} onSelectionRemove={onQuestionnaireRemove} therapistId={profile.id} />
               {(selectedExercises.length > 0 || selectedMaterials.length > 0 || selectedQuestionnaires.length > 0) &&
-                <Button className="btn-block" onClick={handleCreate}>{translate('patient.create_treatment')}</Button>
+                <Button className="w-100" onClick={handleCreate}>{translate('patient.create_treatment')}</Button>
               }
             </div>
           }

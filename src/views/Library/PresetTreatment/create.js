@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Col, Form, Button } from 'react-bootstrap';
+import { Col, Form, Button, Row } from 'react-bootstrap';
 import { useSelector, useDispatch } from 'react-redux';
-import { useParams, useHistory } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import * as ROUTES from 'variables/routes';
 import { getTranslate } from 'react-localize-redux';
 import {
   createTreatmentPlan, updateTreatmentPlan,
@@ -15,7 +16,7 @@ import customColorScheme from '../../../utils/customColorScheme';
 import _ from 'lodash';
 
 const CreatePresetTreatment = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const { colorScheme } = useSelector(state => state.colorScheme);
@@ -88,7 +89,7 @@ const CreatePresetTreatment = () => {
         }))
           .then(result => {
             if (result) {
-              history.goBack();
+              navigate(ROUTES.LIBRARY_TREATMENT_PLAN_DETAIL.replace(':id', id));
             }
           });
       } else {
@@ -99,7 +100,7 @@ const CreatePresetTreatment = () => {
           type: 'preset'
         })).then(result => {
           if (result) {
-            history.goBack();
+            navigate(ROUTES.LIBRARY_PRESET_TREATMENT);
           }
         });
       }
@@ -107,7 +108,7 @@ const CreatePresetTreatment = () => {
   };
 
   const handleCancel = () => {
-    history.goBack();
+    navigate(id ? ROUTES.LIBRARY_TREATMENT_PLAN_DETAIL.replace(':id', id) : ROUTES.LIBRARY_PRESET_TREATMENT);
   };
 
   const handleAssign = () => {
@@ -130,21 +131,21 @@ const CreatePresetTreatment = () => {
       <div className="d-flex mb-4">
         <h4>{translate('treatment_plan.preset')}</h4>
         <Button
-          className="ml-auto"
+          className="ms-auto"
           variant="outline-primary"
           onClick={handleCancel}
         >
           {translate('common.cancel')}
         </Button>
         <Button
-          className="ml-2"
+          className="ms-2"
           variant="outline-primary"
           onClick={handleAssign}
         >
           {translate('common.assign')}
         </Button>
         <Button
-          className="ml-2"
+          className="ms-2"
           variant="primary"
           onClick={handleSaveAsPreset}
         >
@@ -153,11 +154,11 @@ const CreatePresetTreatment = () => {
       </div>
 
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row>
+        <Row className="gx-2">
           <Col md={6}>
-            <Form.Group controlId="formName">
+            <Form.Group className="mb-3" controlId="formName">
               <Form.Label>{translate('treatment_plan.preset.name')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="text"
                 name="name"
@@ -172,7 +173,7 @@ const CreatePresetTreatment = () => {
               </Form.Control.Feedback>
             </Form.Group>
           </Col>
-        </Form.Row>
+        </Row>
       </Form>
       <hr/>
 

@@ -34,16 +34,17 @@ const Input = <T extends FieldValues>({
       control={control}
       rules={rules}
       render={({ field, fieldState }) => (
-        <Form.Group as={as} controlId={sanitizedControlId}>
+        <Form.Group as={as} controlId={sanitizedControlId} className="mb-3">
           {label && (
             <Form.Label>
               {label}
-              {rules?.required && <span className="text-dark ml-1">*</span>}
+              {rules?.required && <span className="text-dark ms-1">*</span>}
             </Form.Label>
           )}
           <Form.Control
             {...props}
             {...field}
+            value={field.value ?? ''}
             rows={rows}
             as={controlAs}
             isInvalid={!!fieldState.error}

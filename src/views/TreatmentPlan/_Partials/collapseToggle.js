@@ -1,11 +1,11 @@
 import React, { useContext } from 'react';
-import { AccordionContext, useAccordionToggle, Button } from 'react-bootstrap';
+import { AccordionContext, useAccordionButton, Button } from 'react-bootstrap';
 import { BsChevronDown, BsChevronUp } from 'react-icons/bs';
 import PropTypes from 'prop-types';
 
 const CollapseToggle = ({ title, eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
-  const handleOnClick = useAccordionToggle(eventKey);
+  const { activeEventKey: currentEventKey } = useContext(AccordionContext);
+  const handleOnClick = useAccordionButton(eventKey);
 
   return (
     <>

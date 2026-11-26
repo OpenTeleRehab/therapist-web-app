@@ -70,7 +70,7 @@ const ChatRoomList = (
             <ListGroup as="ul" key={index}>
               <ListGroup.Item
                 as="button"
-                className="d-flex justify-content-between align-items-center text-left"
+                className="d-flex justify-content-between align-items-center text-start"
                 active={room.rid === selected.rid}
                 onClick={() => handleSelectRoomToChat(index)}
                 tabIndex="0"
@@ -85,7 +85,7 @@ const ChatRoomList = (
                 {room.rid !== selected.rid && (
                   <div className="d-flex flex-column align-items-end">
                     {unread > 0 && (
-                      <Badge variant="primary" className="d-flex align-items-center justify-content-center">{unread}</Badge>
+                      <Badge bg="primary" className="d-flex align-items-center justify-content-center">{unread}</Badge>
                     )}
                     <p className="text-muted small mb-0">{formatDate(lastMessage._updatedAt)}</p>
                   </div>

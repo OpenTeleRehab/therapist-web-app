@@ -52,17 +52,18 @@ const PatientReferralList = () => {
     setShowInterviewHistory(true);
   };
 
+  // Returns React nodes (not an HTML string) so names are escaped when rendered.
   const formatLeadSupplementaryPhc = (workers: string[] = []) => {
     if (!workers || workers.length === 0) return '';
 
     const [first, ...rest] = workers;
-    let display = `<b>${first}</b>`;
 
-    if (rest.length > 0) {
-      display += ' / ' + rest.join(' / ');
-    }
-
-    return display;
+    return (
+      <>
+        <b>{first}</b>
+        {rest.length > 0 && ' / ' + rest.join(' / ')}
+      </>
+    );
   };
 
   const handleAccept = (referralAssignmentId: number) => {
@@ -98,7 +99,7 @@ const PatientReferralList = () => {
           <Button
             size="sm"
             variant='danger'
-            className='ml-1 d-flex justify-content-center align-items-center'
+            className='ms-1 d-flex justify-content-center align-items-center'
             onClick={() => handleDecline(ra.id)}
           >
             <IoClose size={18} /> {t('common.declined')}
@@ -111,7 +112,7 @@ const PatientReferralList = () => {
         last_name: ra.last_name,
         first_name: ra.first_name,
         date_of_birth: ra.date_of_birth ? moment(ra.date_of_birth).format('DD/MM/YYYY') : '',
-        phc_workers: <span dangerouslySetInnerHTML={{ __html: formatLeadSupplementaryPhc(ra.lead_and_supplementary_phc) }}></span>,
+        phc_workers: <span>{formatLeadSupplementaryPhc(ra.lead_and_supplementary_phc)}</span>,
         referred_by: ra.referred_by,
         request_reason: ra.request_reason,
         interview_history: <p className="text-primary" style={{ cursor: 'pointer' }} onClick={() => handleViewHistory(ra.patient_id)}>{t('common.view_history')}</p>,

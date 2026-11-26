@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row, Accordion, Card } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
+import FileInput from 'components/Form/FileInput';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useHistory, useParams, useRouteMatch } from 'react-router-dom';
+import { Link, useNavigate, useParams, useMatch } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   createEducationMaterial,
@@ -29,10 +31,10 @@ import customColorScheme from '../../../utils/customColorScheme';
 
 const CreateEducationMaterial = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id, lang } = useParams();
-  const isCopy = useRouteMatch(ROUTES.EDUCATION_MATERIAL_COPY);
-  const isTranslate = useRouteMatch(ROUTES.EDUCATION_MATERIAL_TRANSLATE);
+  const isCopy = useMatch(ROUTES.EDUCATION_MATERIAL_COPY);
+  const isTranslate = useMatch(ROUTES.EDUCATION_MATERIAL_TRANSLATE);
   const { maxFileSize } = settings.educationMaterial;
 
   const { languages } = useSelector(state => state.language);
@@ -145,7 +147,7 @@ const CreateEducationMaterial = ({ translate }) => {
         dispatch(updateEducationMaterial(id, { ...formFields, categories: serializedSelectedCats, lang: language, therapist_id: therapistId }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.LIBRARY_EDUCATION);
+              navigate(ROUTES.LIBRARY_EDUCATION);
             }
             setIsLoading(false);
           });
@@ -153,7 +155,7 @@ const CreateEducationMaterial = ({ translate }) => {
         if (isTranslate) {
           dispatch(translateEducationMaterial({ ...formFields, lang: language, id, file_id: educationMaterial.file_id, therapist_id: therapistId })).then(result => {
             if (result) {
-              history.push(ROUTES.LIBRARY_EDUCATION);
+              navigate(ROUTES.LIBRARY_EDUCATION);
             }
             setIsLoading(false);
           });
@@ -166,7 +168,7 @@ const CreateEducationMaterial = ({ translate }) => {
             copy_id: isCopy ? id : ''
           })).then(result => {
             if (result) {
-              history.push(ROUTES.LIBRARY_EDUCATION);
+              navigate(ROUTES.LIBRARY_EDUCATION);
             }
             setIsLoading(false);
           });
@@ -221,7 +223,7 @@ const CreateEducationMaterial = ({ translate }) => {
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Row>
           <Col sm={12} xl={11}>
-            <Form.Group controlId="formLanguage">
+            <Form.Group className="mb-3" controlId="formLanguage">
               <Form.Label>{translate('common.show_language.version')}</Form.Label>
               <Select
                 isDisabled={!id || isTranslate}
@@ -234,9 +236,9 @@ const CreateEducationMaterial = ({ translate }) => {
                 aria-label="Language"
               />
             </Form.Group>
-            <Form.Group controlId="formTitle">
+            <Form.Group className="mb-3" controlId="formTitle">
               <Form.Label>{translate('education_material.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 name="title"
                 onChange={handleChange}
@@ -250,21 +252,20 @@ const CreateEducationMaterial = ({ translate }) => {
               </Form.Control.Feedback>
             </Form.Group>
 
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('education_material.upload_file')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
-              <Form.File custom>
-                <Form.File.Input
-                  name='file'
-                  onChange={handleFileChange}
-                  isInvalid={fileError}
-                  accept={settings.educationMaterial.acceptFileTypes}
-                  aria-label="File"
-                  id="file"
-                  onKeyPress={(event) => handleFileUpload(event)}
-                  disabled={isTranslate}
-                />
-                <Form.File.Label>{renderUploadFileName()}</Form.File.Label>
+              <span className="text-dark ms-1">*</span>
+              <FileInput
+                label={renderUploadFileName()}
+                name='file'
+                onChange={handleFileChange}
+                isInvalid={fileError}
+                accept={settings.educationMaterial.acceptFileTypes}
+                aria-label="File"
+                id="file"
+                onKeyPress={(event) => handleFileUpload(event)}
+                disabled={isTranslate}
+              >
                 <Form.Control.Feedback type="invalid">
                   {formFields.file === undefined
                     ? translate('education_material.upload_file.required')
@@ -280,28 +281,28 @@ const CreateEducationMaterial = ({ translate }) => {
                       href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`}
                       /* eslint-disable-next-line react/jsx-no-target-blank */
                       target="_blank"
-                      className="pl-2"
+                      className="ps-2"
                     >
                       {materialFile.fileName}
                     </a>
                   </Form.Text>
                 )}
-              </Form.File>
+              </FileInput>
             </Form.Group>
 
             <Accordion className="material-category-wrapper" defaultActiveKey={1}>
               {
                 categoryTreeData.map((category, index) => (
                   <Card key={index}>
-                    <Accordion.Toggle eventKey={index + 1} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslate}>
+                    <AccordionToggle eventKey={index + 1} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslate}>
                       {category.label}
-                      <div className="ml-auto">
-                        <span className="mr-3">
+                      <div className="ms-auto">
+                        <span className="me-3">
                           {selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')}
                         </span>
                         <ContextAwareToggle eventKey={index + 1} />
                       </div>
-                    </Accordion.Toggle>
+                    </AccordionToggle>
                     <Accordion.Collapse eventKey={!isTranslate ? index + 1 : ''}>
                       <Card.Body>
                         <CheckboxTree
@@ -338,7 +339,7 @@ const CreateEducationMaterial = ({ translate }) => {
                   {translate('common.save')}
                 </Button>
                 <Button
-                  className="ml-2"
+                  className="ms-2"
                   variant="outline-dark"
                   as={Link}
                   to={ROUTES.LIBRARY_EDUCATION}

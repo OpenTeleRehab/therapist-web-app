@@ -4,6 +4,12 @@
 		vertical-align: middle;
 	}
 
+	> thead th {
+		vertical-align: bottom;
+		border-top-width: 1px;
+		border-bottom-width: 2px;
+	}
+
 	.hover-primary {
 		&:hover {
 			background-color: $secondary;

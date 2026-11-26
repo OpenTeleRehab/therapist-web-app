@@ -10,6 +10,7 @@ import {
   OverlayTrigger,
   Accordion
 } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BsCaretDownFill,
@@ -38,7 +39,7 @@ import {
 } from 'components/ActionIcons';
 import _ from 'lodash';
 import * as ROUTES from 'variables/routes';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Dialog from 'components/Dialog';
 
 import Select from 'react-select';
@@ -48,7 +49,7 @@ import { TranslateAction } from '../../../components/ActionIcons/TranslateAction
 
 const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCreateContent, onSectionChange, selectedQuestionnaires, isShowPreviewList }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
   const { loading, questionnaires, filters, totalCount } = useSelector(state => state.questionnaire);
   const { categoryTreeData } = useSelector((state) => state.category);
@@ -152,11 +153,11 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
   };
 
   const handleEdit = (id) => {
-    history.push(ROUTES.QUESTIONNAIRE_EDIT.replace(':id', id));
+    navigate(ROUTES.QUESTIONNAIRE_EDIT.replace(':id', id));
   };
 
   const handleCopy = (id) => {
-    history.push(ROUTES.QUESTIONNAIRE_COPY.replace(':id', id));
+    navigate(ROUTES.QUESTIONNAIRE_COPY.replace(':id', id));
   };
 
   const handleDelete = (id) => {
@@ -178,7 +179,7 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
   };
 
   const handleTranslate = (id) => {
-    history.push(ROUTES.QUESTIONNAIRE_TRANSLATE.replace(':id', id).replace(':lang', language));
+    navigate(ROUTES.QUESTIONNAIRE_TRANSLATE.replace(':id', id).replace(':lang', language));
   };
 
   const customSelectStyles = {
@@ -207,9 +208,8 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
               />
             </Card.Header>
             <Card.Body>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Check
-                  custom
                   type="checkbox"
                   name="favorites_only"
                   label={translate('library.show_favorites_only')}
@@ -218,7 +218,6 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
                 />
                 {keycloak.hasRealmRole(USER_ROLES.MANAGE_QUESTIONNAIRE) && (
                   <Form.Check
-                    custom
                     type="checkbox"
                     name="my_contents_only"
                     className="mt-3"
@@ -228,7 +227,7 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
                   />
                 )}
               </Form.Group>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -244,15 +243,15 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
                 {
                   categoryTreeData.map(category => (
                     <Card className="mb-3 rounded" key={category.value}>
-                      <Accordion.Toggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
-                        <span className="text-truncate pr-2">{category.label}</span>
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
+                      <AccordionToggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
+                        <span className="text-truncate pe-2">{category.label}</span>
+                        <div className="ms-auto text-nowrap">
+                          <span className="me-3">
                             {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
                           </span>
                           <ContextAwareToggle eventKey={category.value} />
                         </div>
-                      </Accordion.Toggle>
+                      </AccordionToggle>
                       <Accordion.Collapse eventKey={category.value}>
                         <Card.Body>
                           <CheckboxTree
@@ -298,17 +297,16 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
                             : <FavoriteAction onClick={() => handleSwitchFavorite(questionnaire.id, 1, CATEGORY_TYPES.QUESTIONNAIRE)} />
                           }
                         </div>
-                        <div className="ml-2">
+                        <div className="ms-2">
                           {profile.type === USER_GROUPS.THERAPIST && questionnaire.auto_translated && therapistId !== questionnaire.therapist_id && (
                             <TranslateAction onClick={() => handleTranslate(questionnaire.id)} />
                           )}
                         </div>
                         <Form.Check
-                          className="ml-auto"
+                          className="ms-auto"
                           type="checkbox"
                           checked={selectedQuestionnaires.includes(questionnaire.id)}
                           onChange={(e) => onSectionChange(e.currentTarget.checked, questionnaire.id)}
-                          custom={true}
                           id={`questionnaire-${questionnaire.id}`}
                           label={`questionnaire-${questionnaire.id}`}
                         />
@@ -326,7 +324,7 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
                               questionnaire.title.length <= 50
                                 ? <h5 className="card-title">
                                   {therapistId === questionnaire.therapist_id && (
-                                    <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                    <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                                   )}
                                   { questionnaire.title }
                                 </h5>
@@ -336,7 +334,7 @@ const Questionnaire = ({ translate, handleSwitchFavorite, therapistId, allowCrea
                                   >
                                     <h5 className="card-title">
                                       {therapistId === questionnaire.therapist_id && (
-                                        <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                        <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                                       )}
                                       { questionnaire.title }
                                     </h5>

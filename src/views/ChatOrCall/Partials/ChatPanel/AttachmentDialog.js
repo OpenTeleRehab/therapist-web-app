@@ -30,8 +30,9 @@ const AttachmentDialog = (
           <img src={attachment.url} alt="" className="w-100 img-thumbnail mb-1" loading="lazy"/>
         )}
       </div>
-      <Form onSubmit={onConfirm}>
-        <Form.Group>
+      {/* Pressing Enter in the caption submits this form; without preventDefault the browser reloads the page. */}
+      <Form onSubmit={(event) => { event.preventDefault(); onConfirm(); }}>
+        <Form.Group className="mb-3">
           <Form.Label>{translate('chat_attachment.caption')}</Form.Label>
           <Form.Control value={attachment.caption} onChange={onCaptionChanged} type="text" />
         </Form.Group>

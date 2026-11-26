@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Badge, Button, Nav, Tab } from 'react-bootstrap';
-import { Link, useHistory, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { TiWarning } from 'react-icons/ti';
 import { BsPlus, BsChatDotsFill } from 'react-icons/bs';
 import { RiCalendar2Line } from 'react-icons/ri';
@@ -38,6 +38,7 @@ import { END_POINTS } from 'variables/endPoint';
 import { renderLeadAndSupplementPhcWorkers } from 'utils/phcWorker';
 import { useKeycloak } from '@react-keycloak/web';
 import { renderLeadAndSupplementTherapists } from 'utils/therapist';
+import { REFERRAL_STATUS, TRANSFER_STATUS } from '../../variables/patient';
 
 const VIEW_PATIENT = 'patient';
 const VIEW_TRANSFER = 'transfer';
@@ -60,7 +61,7 @@ const Patient = () => {
 
   const chatSocket = useContext(RocketchatContext);
   const translate = getTranslate(localize);
-  const history = useHistory();
+  const navigate = useNavigate();
   const pendingTransfers = transfers.filter(item => item.to_therapist_id === profile.id && item.status === 'invited');
   const { data: referralAssignmentCount } = useOne(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT_COUNT, null, { enabled: profile?.type === USER_GROUPS.THERAPIST });
 
@@ -153,7 +154,7 @@ const Patient = () => {
   }, [search]);
 
   const handleRowClick = (row) => {
-    history.push(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', row.id));
+    navigate(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', row.id));
   };
 
   const handleSelectRoomToCall = (event, patient) => {
@@ -164,7 +165,7 @@ const Patient = () => {
     if (findIndex !== -1 && patient.enabled) {
       dispatch(selectRoom(chatRooms[findIndex]));
       loadMessagesInRoom(chatSocket, chatRooms[findIndex].rid, therapist.id);
-      history.push(ROUTES.CHAT_OR_CALL);
+      navigate(ROUTES.CHAT_OR_CALL);
     } else {
       dispatch(showErrorNotification('chat_or_call', 'error_message.chat_nonactivated'));
     }
@@ -173,7 +174,7 @@ const Patient = () => {
   const handleNavigateAppointment = (event, patient) => {
     event.stopPropagation();
 
-    history.push(`${ROUTES.APPOINTMENT}?patient_id=${patient.id}`);
+    navigate(`${ROUTES.APPOINTMENT}?patient_id=${patient.id}`);
   };
 
   const handleClose = () => {
@@ -194,13 +195,13 @@ const Patient = () => {
           {keycloak.hasRealmRole(USER_ROLES.MANAGE_PATIENT_REFERRAL_ASSIGNMENT) && (
             <Nav.Item>
               <Nav.Link as={Link} to={ROUTES.PATIENT_REFERRAL} eventKey={VIEW_REFERRAL}>
-                {translate('referral.list')} <Badge className="ml-1" variant="danger">  {referralAssignmentCount ?? 0}</Badge>
+                {translate('referral.list')} <Badge className="ms-1" bg="danger">  {referralAssignmentCount ?? 0}</Badge>
               </Nav.Link>
             </Nav.Item>
           )}
           <Nav.Item>
             <Nav.Link as={Link} to={ROUTES.PATIENT_TRANSFER} eventKey={VIEW_TRANSFER}>
-              {translate('transfer.list')} <Badge className="ml-1" variant="danger">{ pendingTransfers.length }</Badge>
+              {translate('transfer.list')} <Badge className="ms-1" bg="danger">{ pendingTransfers.length }</Badge>
             </Nav.Link>
           </Nav.Item>
         </Nav>
@@ -209,8 +210,8 @@ const Patient = () => {
           <Tab.Pane eventKey={VIEW_PATIENT}>
             <div className="d-flex justify-content-end align-items-center mb-3">
               <div className="btn-toolbar gap-3">
-                <Button className="ml-3" variant="primary" onClick={handleShow}>
-                  <BsPlus className="mr-1"/>
+                <Button className="ms-3" variant="primary" onClick={handleShow}>
+                  <BsPlus className="me-1"/>
                   {translate('patient.new')}
                 </Button>
               </div>
@@ -232,25 +233,25 @@ const Patient = () => {
               hover="hover-primary"
               rows={users.map(user => {
                 const transfer = transfers.find(item => item.patient_id === user.id && item.therapist_type === 'lead');
-                const room = chatRooms.find(r => r.rid.includes(user.chat_user_id));
+                const room = chatRooms.find(r => r.u._id === user.chat_user_id);
                 const unread = room ? room.unread : 0;
                 const appointmentCount = user.invited_appointment_count + user.unread_appointment_count;
 
                 const notification = (
                   <div className="notify-lists d-flex align-items-center">
-                    <div className="notify-list-item mr-2">
+                    <div className="notify-list-item me-2">
                       <ProgressBar width={60} percent={user.completed_percent || 0}/>
                     </div>
                     {user.total_pain_threshold > 0 && (
-                      <div className="notify-list-item mr-2">
-                        <TiWarning className="threshold-icon mr-1" size={20} color={scssColors.orange}/>
+                      <div className="notify-list-item me-2">
+                        <TiWarning className="threshold-icon me-1" size={20} color={scssColors.orange}/>
                         <sup>{user.total_pain_threshold}</sup>
                       </div>
                     )}
                     {unread > 0 && (
-                      <div className="notify-list-item mr-2">
+                      <div className="notify-list-item me-2">
                         <Button className="text-decoration-none p-0" onClick={(event) => handleSelectRoomToCall(event, user)} variant="link">
-                          <BsChatDotsFill className="chat-icon mr-1" size={20} color={scssColors.primary}/>
+                          <BsChatDotsFill className="chat-icon me-1" size={20} color={scssColors.primary}/>
                           <sup>{unread > 99 ? '99+' : unread}</sup>
                         </Button>
                       </div>
@@ -258,7 +259,7 @@ const Patient = () => {
                     {appointmentCount > 0 && (
                       <div className="notify-list-item">
                         <Button className="text-decoration-none p-0" onClick={(event) => handleNavigateAppointment(event, user)} variant="link">
-                          <RiCalendar2Line className="chat-icon mr-1" size={20} color={scssColors.primary}/>
+                          <RiCalendar2Line className="chat-icon me-1" size={20} color={scssColors.primary}/>
                           <sup>{appointmentCount > 99 ? '99+' : appointmentCount}</sup>
                         </Button>
                       </div>
@@ -277,14 +278,14 @@ const Patient = () => {
                   ongoing_treatment_plan: user.ongoingTreatmentPlan.length ? user.ongoingTreatmentPlan[0].name : user.upcomingTreatmentPlan ? user.upcomingTreatmentPlan.name : '',
                   treatment_status: renderStatusBadge(user.ongoingTreatmentPlan.length ? user.ongoingTreatmentPlan[0] : user.lastTreatmentPlan),
                   next_appointment: getNextAppointment(user.next_appointment),
-                  secondary_therapist: <span dangerouslySetInnerHTML={{ __html: renderLeadAndSupplementTherapists(profile.id, user.lead_and_supplementary_therapists ?? [], translate) }}></span>,
-                  supplementary_phc_worker: <span dangerouslySetInnerHTML={{ __html: renderLeadAndSupplementPhcWorkers(profile.id, user.lead_and_supplementary_phc_workers ?? [], translate) }}></span>,
+                  secondary_therapist: <span>{renderLeadAndSupplementTherapists(profile.id, user.lead_and_supplementary_therapists ?? [], translate)}</span>,
+                  supplementary_phc_worker: <span>{renderLeadAndSupplementPhcWorkers(profile.id, user.lead_and_supplementary_phc_workers ?? [], translate)}</span>,
                   health_condition_groups: user.healthConditionGroups,
                   health_conditions: user.healthConditions,
                   notification,
-                  transfer: transfer && transfer.from_therapist_id === therapist.id && <Badge pill variant="warning">{translate(`transfer.status.${transfer.status}`)}</Badge>,
+                  transfer: transfer && transfer.from_therapist_id === therapist.id && <Badge pill bg={TRANSFER_STATUS[transfer.status?.toUpperCase()]}>{translate(`transfer.status.${transfer.status}`)}</Badge>,
                   referred_by: user.referred_by,
-                  referral_status: user.referral_status && <Badge pill variant="warning">{translate(`referral.status.${user.referral_status}`)}</Badge>
+                  referral_status: user.referral_status && <Badge pill bg={REFERRAL_STATUS[user.referral_status?.toUpperCase()]}>{translate(`referral.status.${user.referral_status}`)}</Badge>
                 };
               })}
             />

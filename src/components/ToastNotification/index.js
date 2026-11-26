@@ -22,13 +22,13 @@ const ToastNotification = () => {
       <Toast.Header>
         {
           notification.color === 'success' &&
-          <BsCheckCircle size={22} className="mr-2" />
+          <BsCheckCircle size={22} className="me-2" />
         }
         {
           notification.color === 'danger' &&
-          <BsXCircle size={22} className="mr-2" />
+          <BsXCircle size={22} className="me-2" />
         }
-        <strong className="mr-auto">
+        <strong className="me-auto">
           {typeof title === 'object' ? title : translate(title)}
         </strong>
       </Toast.Header>

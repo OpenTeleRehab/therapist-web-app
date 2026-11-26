@@ -57,7 +57,7 @@ const TreatmentGoal = ({ goals, setGoals, readOnly, isOwnCreated, originGoals })
     <>
       <h6 className="mb-4">
         {translate('treatment_plan.treatment_goal_for_patient')}
-        <small className="ml-1">
+        <small className="ms-1">
           {translate('treatment_plan.treatment_goal_for_patient_max_number')}
         </small>
       </h6>
@@ -68,22 +68,22 @@ const TreatmentGoal = ({ goals, setGoals, readOnly, isOwnCreated, originGoals })
             {goals.map((goal, i) => {
               return (
                 <ListGroup.Item key={i} >
-                  <Badge variant="info" className="mr-1">
+                  <Badge bg="info" className="me-1">
                     {translate(`treatment_plan.goal.frequency.option.${goal.frequency}`)}
                   </Badge>
                   {goal.title}
                   <>
                     {!readOnly ? (
-                      <div className="float-right">
-                        <EditAction className="ml-1" onClick={() => handleEditGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
-                        <DeleteAction className="ml-1" onClick={() => handleDeleteGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
+                      <div className="float-end">
+                        <EditAction className="ms-1" onClick={() => handleEditGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
+                        <DeleteAction className="ms-1" onClick={() => handleDeleteGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
                       </div>
                     ) : (
                       <>
                         {!originGoals.find(g => g.id === goal.id) && !readOnly &&
-                          <div className="float-right">
-                            <EditAction className="ml-1" onClick={() => handleEditGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
-                            <DeleteAction className="ml-1" onClick={() => handleDeleteGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
+                          <div className="float-end">
+                            <EditAction className="ms-1" onClick={() => handleEditGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
+                            <DeleteAction className="ms-1" onClick={() => handleDeleteGoal(i)} onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} />
                           </div>
                         }
                       </>

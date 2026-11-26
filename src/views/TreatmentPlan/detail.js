@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getTranslate } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BiEdit } from 'react-icons/bi';
 import { FaDownload } from 'react-icons/fa';
 import { Button, Dropdown, DropdownButton, OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
@@ -28,7 +28,7 @@ import Dialog from 'components/Dialog';
 import AssignPatient from '../Library/PresetTreatment/assignPatient';
 
 const ViewTreatmentPlan = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const dispatch = useDispatch();
@@ -56,8 +56,8 @@ const ViewTreatmentPlan = () => {
 
   useEffect(() => {
     if (id && profile && countries.length) {
-      const additionalParams = patientId ? {} : { type: 'preset' };
-      dispatch(getTreatmentPlansDetail({ id, lang: profile.language_id, ...additionalParams, therapist_id: profile.id }));
+      const additionalParams = patientId ? { treatment_plan_id: id } : { id, type: 'preset' };
+      dispatch(getTreatmentPlansDetail({ lang: profile.language_id, ...additionalParams, therapist_id: profile.id }));
     }
   }, [id, patientId, dispatch, profile, countries]);
 
@@ -67,7 +67,7 @@ const ViewTreatmentPlan = () => {
         const treatmentPlan = _.find(treatmentPlans, { id: parseInt(id) }) || {};
         setTreatmentPlansDetail(treatmentPlan);
       } else {
-        dispatch(getTreatmentPlans({ id, page_size: 99 }));
+        dispatch(getTreatmentPlans({ treatment_plan_id: id, page_size: 99 }));
       }
     } else if (id && countries.length) {
       if (presetTreatmentPlans.length) {
@@ -106,13 +106,13 @@ const ViewTreatmentPlan = () => {
   const handleDeleteDialogConfirm = () => {
     dispatch(deleteTreatmentPlans(id)).then(result => {
       if (result) {
-        history.push(ROUTES.LIBRARY_PRESET_TREATMENT);
+        navigate(ROUTES.LIBRARY_PRESET_TREATMENT);
       }
     });
   };
 
   const handleOnClick = () => {
-    history.push(ROUTES.TREATMENT_PLAN_EDIT.replace(':patientId', patientId).replace(':id', id));
+    navigate(ROUTES.TREATMENT_PLAN_EDIT.replace(':patientId', patientId).replace(':id', id));
   };
 
   const handleDownload = () => {
@@ -140,11 +140,11 @@ const ViewTreatmentPlan = () => {
           <h4>{formFields.name}</h4>
           {patientId ? (
             <>
-              <span className="mb-2 ml-3">
+              <span className="mb-2 ms-3">
                 {renderStatusBadge(treatmentPlansDetail)}
               </span>
               <Button
-                className="ml-auto"
+                className="ms-auto"
                 variant="outline-primary"
                 as={Link}
                 to={ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', patientId)}
@@ -152,28 +152,28 @@ const ViewTreatmentPlan = () => {
                 &lt; {translate('treatment_plan.back_to_list')}
               </Button>
               <Button
-                className="ml-2"
+                className="ms-2"
                 variant="outline-primary"
                 onClick={handleDownload}
                 disabled={downloading}
               >
-                <FaDownload size={14} className="mr-1"/>
+                <FaDownload size={14} className="me-1"/>
                 {translate('common.download')}
               </Button>
               <Button
-                className="ml-2"
+                className="ms-2"
                 variant="primary"
                 as={Button}
                 onClick={handleOnClick}
               >
-                <BiEdit className="mr-1"/>
+                <BiEdit className="me-1"/>
                 {translate('treatment_plan.edit')}
               </Button>
             </>
           ) : (
             <>
               <Button
-                className="ml-auto mr-2"
+                className="ms-auto me-2"
                 variant="outline-primary"
                 as={Link}
                 to={ROUTES.LIBRARY_PRESET_TREATMENT}
@@ -181,13 +181,13 @@ const ViewTreatmentPlan = () => {
                 &lt; {translate('treatment_plan.back_to_preset_list')}
               </Button>
               <Button
-                className="mr-2"
+                className="me-2"
                 variant="outline-primary"
                 onClick={handleAssign}
               >
                 {translate('common.assign')}
               </Button>
-              <DropdownButton alignRight variant="primary" title={translate('common.action')}>
+              <DropdownButton align="end" variant="primary" title={translate('common.action')}>
                 <Dropdown.Item as={Link} to={ROUTES.LIBRARY_TREATMENT_PLAN_EDIT.replace(':id', id)}>
                   {translate('common.edit')}
                 </Dropdown.Item>
@@ -198,7 +198,7 @@ const ViewTreatmentPlan = () => {
         </div>
         {patientId && (
           <div className="patient-info">
-            <span className="mr-4">
+            <span className="me-4">
               <strong>{translate('common.description')}:</strong>&nbsp;
               <OverlayTrigger
                 overlay={<Tooltip id="button-tooltip-2">{formFields.description}</Tooltip>}
@@ -208,8 +208,8 @@ const ViewTreatmentPlan = () => {
                 </span>
               </OverlayTrigger>
             </span>
-            <span className="mr-4"><strong>{translate('common.start_date')}:</strong> {formFields.start_date}</span>
-            <span className="mr-4"><strong>{translate('common.end_date')}:</strong> {formFields.end_date ? formFields.end_date : formFields.start_date}</span>
+            <span className="me-4"><strong>{translate('common.start_date')}:</strong> {formFields.start_date}</span>
+            <span className="me-4"><strong>{translate('common.end_date')}:</strong> {formFields.end_date ? formFields.end_date : formFields.start_date}</span>
           </div>
         )}
       </div>

@@ -101,7 +101,7 @@ const Transfer = () => {
         const renderTransfer = (
           <>
             <Button
-              className="mr-1 mb-1"
+              className="me-1 mb-1"
               aria-label="Accept"
               variant="primary"
               size="sm"
@@ -110,7 +110,7 @@ const Transfer = () => {
               <BsCheck size={18} /> {translate('transfer.status.accept')}
             </Button>
             <Button
-              className="mr-1 mb-1"
+              className="me-1 mb-1"
               aria-label="Reject"
               variant="danger"
               size="sm"

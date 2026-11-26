@@ -120,7 +120,7 @@ const ListEducationMaterialCard = ({ materialIds, onSelectionRemove, readOnly, t
                       material.title.length <= 50
                         ? <h5 className="card-title">
                           {therapistId === material.therapist_id && (
-                            <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                            <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                           )}
                           { material.title }
                         </h5>
@@ -130,7 +130,7 @@ const ListEducationMaterialCard = ({ materialIds, onSelectionRemove, readOnly, t
                           >
                             <h5 className="card-title">
                               {therapistId === material.therapist_id && (
-                                <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                               )}
                               { material.title }
                             </h5>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { getTranslate } from 'react-localize-redux';
 import CustomTable from 'components/Table';
 import { getTreatmentPlans } from 'store/treatmentPlan/actions';
@@ -13,7 +13,7 @@ const TreatmentHistory = () => {
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
-  const history = useHistory();
+  const navigate = useNavigate();
   const { patientId } = useParams();
   const { treatmentPlans, loading } = useSelector(state => state.treatmentPlan);
   const { profile } = useSelector((state) => state.auth);
@@ -26,7 +26,7 @@ const TreatmentHistory = () => {
     { name: 'end_date', title: translate('common.end_date') },
     { name: 'creator_name', title: translate('common.created_by') },
   ];
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [searchValue, setSearchValue] = useState('');
@@ -57,7 +57,7 @@ const TreatmentHistory = () => {
   }, [currentPage, pageSize, searchValue, filters, patientId, dispatch, countries, profile]);
 
   const handleRowClick = (row) => {
-    history.push(ROUTES.VIEW_TREATMENT_PLAN_DETAIL.replace(':patientId', patientId).replace(':id', row.id));
+    navigate(ROUTES.VIEW_TREATMENT_PLAN_DETAIL.replace(':patientId', patientId).replace(':id', row.id));
   };
 
   return (

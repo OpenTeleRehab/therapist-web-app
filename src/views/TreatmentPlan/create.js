@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Accordion, Row, Col, Form, Button } from 'react-bootstrap';
 import Datetime from 'components/DateTime';
 import { useSelector, useDispatch } from 'react-redux';
-import { useParams, useHistory, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getTranslate } from 'react-localize-redux';
 import settings from 'settings';
 import {
@@ -27,7 +27,7 @@ import { getHealthConditionGroups } from '../../store/healthConditionGroup/actio
 import { getHealthConditions } from '../../store/healthCondition/actions';
 
 const CreateTreatmentPlan = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
@@ -36,6 +36,8 @@ const CreateTreatmentPlan = () => {
 
   const { treatmentPlans, treatmentPlansDetail } = useSelector(state => state.treatmentPlan);
   const { users } = useSelector(state => state.user);
+  const patient = useSelector(state => state.patient.patient);
+  const patientOptions = patientId && patient ? [patient] : users;
   const { profile } = useSelector(state => state.auth);
   const { countries } = useSelector(state => state.country);
 
@@ -93,16 +95,16 @@ const CreateTreatmentPlan = () => {
   }, [formFields.health_condition_group_id]);
 
   useEffect(() => {
-    if (id && treatmentPlans.length === 0 && countries.length) {
-      const additionalParams = patientId ? {} : { type: 'preset' };
-      dispatch(getTreatmentPlans({ id, ...additionalParams, page_size: 99 }));
+    if (id && countries.length && !treatmentPlans.find(treatmentPlan => treatmentPlan.id === parseInt(id))) {
+      const additionalParams = patientId ? { treatment_plan_id: id } : { id, type: 'preset' };
+      dispatch(getTreatmentPlans({ ...additionalParams, page_size: 99 }));
     }
   }, [id, patientId, treatmentPlans, dispatch, countries]);
 
   useEffect(() => {
     if (id && countries.length) {
-      const additionalParams = patientId ? {} : { type: 'preset' };
-      dispatch(getTreatmentPlansDetail({ id, lang: profile.language_id, ...additionalParams, therapist_id: profile.id }));
+      const additionalParams = patientId ? { treatment_plan_id: id } : { id, type: 'preset' };
+      dispatch(getTreatmentPlansDetail({ lang: profile.language_id, ...additionalParams, therapist_id: profile.id }));
     }
   }, [id, patientId, profile, dispatch, countries]);
 
@@ -141,8 +143,8 @@ const CreateTreatmentPlan = () => {
   }, [formFields.start_date, weeks]);
 
   useEffect(() => {
-    if (id && treatmentPlans.length) {
-      const editingData = treatmentPlans.find(treatmentPlan => treatmentPlan.id === parseInt(id));
+    const editingData = id && treatmentPlans.find(treatmentPlan => treatmentPlan.id === parseInt(id));
+    if (editingData) {
       setFormFields({
         name: editingData.name,
         description: editingData.description,
@@ -170,7 +172,9 @@ const CreateTreatmentPlan = () => {
   useEffect(() => {
     if (healthConditions.length && formFields.health_condition_id && !formFields.health_condition_group_id) {
       const condition = healthConditions.find(item => item.id === formFields.health_condition_id);
-      setFormFields({ ...formFields, health_condition_group_id: condition.parent_id });
+      if (condition) {
+        setFormFields({ ...formFields, health_condition_group_id: condition.parent_id });
+      }
     }
   }, [healthConditions, formFields.health_condition_group_id, formFields.health_condition_id]);
 
@@ -226,7 +230,7 @@ const CreateTreatmentPlan = () => {
         }))
           .then(result => {
             if (result && !patientId) {
-              history.goBack();
+              navigate(ROUTES.LIBRARY_PRESET_TREATMENT);
             }
           });
       } else {
@@ -238,7 +242,7 @@ const CreateTreatmentPlan = () => {
           type: 'preset'
         })).then(result => {
           if (result && !patientId) {
-            history.goBack();
+            navigate(ROUTES.LIBRARY_PRESET_TREATMENT);
           }
         });
       }
@@ -298,7 +302,7 @@ const CreateTreatmentPlan = () => {
         }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.VIEW_TREATMENT_PLAN_DETAIL.replace(':patientId', patientId).replace(':id', id));
+              navigate(ROUTES.VIEW_TREATMENT_PLAN_DETAIL.replace(':patientId', patientId).replace(':id', id));
             }
           });
       } else {
@@ -312,9 +316,9 @@ const CreateTreatmentPlan = () => {
         }))
           .then(result => {
             if (result && !patientId) {
-              history.goBack();
+              navigate(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', formFields.patient_id));
             } else if (result && (patientId || activity)) {
-              history.push(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', patientId));
+              navigate(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', patientId));
             }
           });
       }
@@ -322,7 +326,13 @@ const CreateTreatmentPlan = () => {
   };
 
   const handleCancel = () => {
-    history.goBack();
+    if (patientId && id) {
+      navigate(ROUTES.VIEW_TREATMENT_PLAN_DETAIL.replace(':patientId', patientId).replace(':id', id));
+    } else if (patientId) {
+      navigate(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', patientId));
+    } else {
+      navigate(ROUTES.LIBRARY);
+    }
   };
 
   const isPast = () => {
@@ -373,7 +383,7 @@ const CreateTreatmentPlan = () => {
         <h4>{translate(`${patientId || activity ? 'treatment_plan.treatment_planning' : 'treatment_plan.preset'}`)}</h4>
         <Button
           aria-label="Cancel"
-          className="ml-auto"
+          className="ms-auto"
           variant="outline-primary"
           onClick={handleCancel}
         >
@@ -382,7 +392,7 @@ const CreateTreatmentPlan = () => {
         {(!id || !patientId) && (
           <Button
             aria-label="Save preset"
-            className="ml-2"
+            className="ms-2"
             variant="primary"
             onClick={handleShowPresetDialog}
           >
@@ -391,7 +401,7 @@ const CreateTreatmentPlan = () => {
         )}
         <Button
           aria-label="Save"
-          className="ml-2"
+          className="ms-2"
           variant="primary"
           onClick={handleAssign}
         >
@@ -404,15 +414,15 @@ const CreateTreatmentPlan = () => {
             <>
               <Row>
                 <Col md={12}>
-                  <Form.Group>
+                  <Form.Group className="mb-3">
                     <Form.Label>{translate('treatment_plan.patient')}</Form.Label>
-                    <span className="text-dark ml-1">*</span>
+                    <span className="text-dark ms-1">*</span>
                     <Select
                       isDisabled={patientId}
                       classNamePrefix="filter"
-                      value={users.filter(option => option.id === parseInt(formFields.patient_id))}
+                      value={patientOptions.filter(option => option.id === parseInt(formFields.patient_id))}
                       getOptionLabel={option => `${option.last_name} ${option.first_name}`}
-                      options={users}
+                      options={patientOptions}
                       onChange={(e) => handleSingleSelectChange('patient_id', e.id)}
                       styles={customSelectStyles}
                       aria-label="Patient"
@@ -425,9 +435,9 @@ const CreateTreatmentPlan = () => {
                   </Form.Group>
                 </Col>
                 <Col md={4}>
-                  <Form.Group>
+                  <Form.Group className="mb-3">
                     <Form.Label>{translate('treatment_plan.health_condition_group')}</Form.Label>
-                    <span className="text-dark ml-1">*</span>
+                    <span className="text-dark ms-1">*</span>
                     <Select
                       placeholder={translate('placeholder.health_condition_group')}
                       classNamePrefix="filter"
@@ -448,9 +458,9 @@ const CreateTreatmentPlan = () => {
                   </Form.Group>
                 </Col>
                 <Col md={4}>
-                  <Form.Group>
+                  <Form.Group className="mb-3">
                     <Form.Label>{translate('treatment_plan.health_condition')}</Form.Label>
-                    <span className="text-dark ml-1">*</span>
+                    <span className="text-dark ms-1">*</span>
                     <Select
                       isDisabled={!formFields.health_condition_group_id}
                       placeholder={translate('placeholder.health_condition')}
@@ -472,9 +482,9 @@ const CreateTreatmentPlan = () => {
                   </Form.Group>
                 </Col>
                 <Col md={4}>
-                  <Form.Group controlId="formTreatmentName">
+                  <Form.Group className="mb-3" controlId="formTreatmentName">
                     <Form.Label>{translate('treatment_plan.name')}</Form.Label>
-                    <span className="text-dark ml-1">*</span>
+                    <span className="text-dark ms-1">*</span>
                     <Form.Control
                       type="text"
                       name="name"
@@ -493,7 +503,7 @@ const CreateTreatmentPlan = () => {
               </Row>
               <Row>
                 <Col md={12}>
-                  <Form.Group controlId="formDescription">
+                  <Form.Group className="mb-3" controlId="formDescription">
                     <Form.Label>{translate('treatment_plan.description')}</Form.Label>
                     <Form.Control
                       as="textarea"
@@ -518,8 +528,9 @@ const CreateTreatmentPlan = () => {
         <div className="treatment-plan-date">
           <Row>
             <Col md={4}>
-              <Form.Group>
-                <label htmlFor="start-date">{translate('common.start_date')}</label>
+              <Form.Group className="mb-3">
+                <label className="form-label" htmlFor="start-date">{translate('common.start_date')}</label>
+                <span className="text-dark ms-1">*</span>
                 <Datetime
                   inputProps={{
                     id: 'start-date',
@@ -556,11 +567,11 @@ const CreateTreatmentPlan = () => {
           confirmLabel={translate('common.save')}
         >
           <Form onKeyPress={(e) => handlePresetFormSubmit(e)}>
-            <Form.Row>
+            <Row className="gx-2">
               <Col>
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Form.Label>{translate('treatment_plan.preset.name')}</Form.Label>
-                  <span className="text-dark ml-1">*</span>
+                  <span className="text-dark ms-1">*</span>
                   <Form.Control
                     type="text"
                     name="preset_name"
@@ -575,7 +586,7 @@ const CreateTreatmentPlan = () => {
                   </Form.Control.Feedback>
                 </Form.Group>
               </Col>
-            </Form.Row>
+            </Row>
           </Form>
         </Dialog>
       }

@@ -219,7 +219,7 @@ const AppointmentList = ({ handleEdit, appointments, filter }) => {
         approvedAppointments.map((group, index) => {
           return (
             <div key={index}>
-              <div className="my-3 text-primary font-weight-bold">{group.date}</div>
+              <div className="my-3 text-primary fw-bold">{group.date}</div>
               {
                 group.approves.map(appointment => {
                   const { therapist_status: therapistStatus, patient_status: patientStatus, requester_status: requesterStatus, recipient_status: recipientStatus } = appointment;
@@ -252,32 +252,32 @@ const AppointmentList = ({ handleEdit, appointments, filter }) => {
                                 ? `${appointment?.recipient.last_name} ${appointment?.recipient.first_name}`
                                 : `${appointment?.requester.last_name} ${appointment?.requester.first_name}`
                           })}
-                          <span className="font-weight-bold ml-1">{`(${translate(`appointment.type.${appointment.type}`)})`}</span>
+                          <span className="fw-bold ms-1">{`(${translate(`appointment.type.${appointment.type}`)})`}</span>
                         </div>
                         <div className="mt-2">
                           {renderAppointmentNote(appointment)}
                         </div>
-                        <div className="mt-2 status-text mr-3" style={statusTextStyle}>
+                        <div className="mt-2 status-text me-3" style={statusTextStyle}>
                           {translate(statusText)}
                         </div>
                       </div>
-                      <div className="p-3 ml-auto">
+                      <div className="p-3 ms-auto">
                         {isOwner(appointment) && (
                           <>
-                            <Button aria-label="Edit" className="font-weight-bold pr-3 pl-2 mb-1 mr-1" onClick={() => handleEdit(appointment)} disabled={isEditDisabled(appointment)}>
-                              <BiEdit className="mr-1 mb-1" size={20} /><span className='mt-1'>{translate('common.edit')}</span>
+                            <Button aria-label="Edit" className="fw-bold pe-3 ps-2 mb-1 me-1" onClick={() => handleEdit(appointment)} disabled={isEditDisabled(appointment)}>
+                              <BiEdit className="me-1 mb-1" size={20} /><span className='mt-1'>{translate('common.edit')}</span>
                             </Button>
-                            <TrashAction className="mb-1 font-weight-bold" disabled={isPast(moment.utc(appointment.start_date).local())} onClick={ () => handleDelete(appointment) } />
+                            <TrashAction className="mb-1 fw-bold" disabled={isPast(moment.utc(appointment.start_date).local())} onClick={ () => handleDelete(appointment) } />
                           </>
                         )}
                         {!isOwner(appointment) && !(getUserStatus(appointment) === APPOINTMENT_STATUS.REJECTED || isPast(moment.utc(appointment.start_date).local())) && (
                           <>
                             {!(getUserStatus(appointment) === APPOINTMENT_STATUS.ACCEPTED || isPast(moment.utc(appointment.start_date).local())) && (
-                              <Button aria-label="Accept" className="ml-auto font-weight-bold pr-3 pl-3 mb-1 mr-1" onClick={() => handleAccept(appointment)}>
-                                <FaCalendarCheck size={15} className='mb-1' /><span className="ml-1">{translate('common.accept')}</span>
+                              <Button aria-label="Accept" className="ms-auto fw-bold pe-3 ps-3 mb-1 me-1" onClick={() => handleAccept(appointment)}>
+                                <FaCalendarCheck size={15} className='mb-1' /><span className="ms-1">{translate('common.accept')}</span>
                               </Button>
                             )}
-                            <RejectAction className="pr-3 pl-3 mb-1 font-weight-bold" onClick={() => handleReject(appointment)} disabled={getUserStatus(appointment) === APPOINTMENT_STATUS.REJECTED || isPast(moment.utc(appointment.start_date).local())} />
+                            <RejectAction className="pe-3 ps-3 mb-1 fw-bold" onClick={() => handleReject(appointment)} disabled={getUserStatus(appointment) === APPOINTMENT_STATUS.REJECTED || isPast(moment.utc(appointment.start_date).local())} />
                           </>
                         )}
                       </div>

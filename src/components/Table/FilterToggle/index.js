@@ -14,12 +14,12 @@ const FilterToggle = ({ onToggle, showFilter }) => (
     <Template name="toolbarContent">
       <TemplatePlaceholder />
       <Button
-        className="mr-2"
+        className="me-2"
         variant="outline-dark"
         onClick={onToggle}
         active={showFilter}
       >
-        <FaFilter className="mr-1" />
+        <FaFilter className="me-1" />
         <Translate id="common.filters" />
       </Button>
     </Template>

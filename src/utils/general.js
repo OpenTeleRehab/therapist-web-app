@@ -22,7 +22,7 @@ export const formatDate = (date) => {
 };
 
 export const getMessage = (message, authUserId = '', authToken = '') => {
-  const { _id, rid, msg, _updatedAt, u, unread, attachments, file } = message;
+  const { _id, rid, msg, ts, _updatedAt, u, unread, attachments, file } = message;
   let attachment = null;
   let type = CHAT_TYPES.TEXT;
   if (file && attachments) {
@@ -33,17 +33,19 @@ export const getMessage = (message, authUserId = '', authToken = '') => {
     attachment = {
       title: file.name,
       type: file.type,
-      caption: attachedFile.description || ''
+      // Rocket.Chat 8 saves the caption of an image as image_alt, and of any other file as description.
+      caption: attachedFile.description || attachedFile.image_alt || ''
     };
 
+    // Rocket.Chat 8 posts an image it can't process (AVIF) as a plain file, with only title_link
     if (file.type.startsWith('image/')) {
-      attachment.url = encodeURI(`${baseUrl}${attachedFile.image_url}${authParams}`);
+      attachment.url = encodeURI(`${baseUrl}${attachedFile.image_url ?? attachedFile.title_link}${authParams}`);
       attachment.height = attachedFile?.image_dimensions?.height ?? 360;
       attachment.width = attachedFile?.image_dimensions?.width ?? 480;
       type = CHAT_TYPES.IMAGE;
     }
     if (file.type.startsWith('video/')) {
-      attachment.url = encodeURI(`${baseUrl}${attachedFile.video_url}${authParams}`);
+      attachment.url = encodeURI(`${baseUrl}${attachedFile.video_url ?? attachedFile.title_link}${authParams}`);
       type = CHAT_TYPES.VIDEO;
     }
     if (file.type === 'application/octet-stream') {
@@ -56,6 +58,8 @@ export const getMessage = (message, authUserId = '', authToken = '') => {
     _id,
     rid,
     msg,
+    // When the message was sent; unlike _updatedAt, an edit doesn't change it. Compared against rooms.get's last message.
+    ts: ts?.$date ? new Date(ts.$date) : ts,
     _updatedAt: _updatedAt.$date ? new Date(_updatedAt.$date) : _updatedAt,
     u: { _id: u._id },
     received: true,

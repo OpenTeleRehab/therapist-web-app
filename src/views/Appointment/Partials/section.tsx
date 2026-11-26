@@ -30,7 +30,7 @@ const AppointmentSection = ({
           className="d-flex justify-content-between align-items-center p-2 bg-transparent border-bottom-0"
           style={{ cursor: 'pointer' }}
         >
-          <h4 className='text-primary font-weight-bold'>{title}</h4>
+          <h4 className='text-primary fw-bold'>{title}</h4>
           {isOpen ? <FaChevronUp /> : <FaChevronDown />}
         </Card.Header>
 

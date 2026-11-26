@@ -10,8 +10,8 @@ import ViewQuestion from './viewQuestion';
 const QuestionnaireTab = () => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [pageSize, setPageSize] = useState(60);
   const [questionnaires, setQuestionnaires] = useState([]);
   const [show, setShow] = useState(false);
   const [questionnaire, setQuestionnaire] = useState([]);
@@ -63,12 +63,12 @@ const QuestionnaireTab = () => {
           );
           return {
             submitted_date: questionnaire.submitted_date ? moment(questionnaire.submitted_date).format(settings.date_format) : '',
-            title: <span
-              className="questionnaire-title"
-              dangerouslySetInnerHTML={{
-                __html: `<strong class="title">${questionnaire.title}</strong><div class="description">${questionnaire.description}</div>`
-              }}
-            />,
+            title: (
+              <span className="questionnaire-title">
+                <strong className="title">{questionnaire.title}</strong>
+                <div className="description">{questionnaire.description}</div>
+              </span>
+            ),
             number_of_question: questionnaire.questions.length,
             score: questionnaire.score,
             action

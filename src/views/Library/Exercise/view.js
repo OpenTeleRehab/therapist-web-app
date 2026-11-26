@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { getTranslate } from 'react-localize-redux';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
 import Carousel from 'react-bootstrap/Carousel';
 import { useSelector, useDispatch } from 'react-redux';
 import _ from 'lodash';
@@ -9,7 +9,7 @@ import Dialog from 'components/Dialog';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { getExercise } from 'store/exercise/actions';
 
-const ViewExercise = ({ activityInfo, customExercises, showView, handleViewClose, handleViewSave, id, readOnly, handleCopy, handleEdit, showEdit, showCopy }) => {
+const ViewExercise = ({ activityInfo, customExercises, showView, handleViewClose, handleViewSave, id, readOnly = true, handleCopy, handleEdit, showEdit, showCopy }) => {
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
@@ -103,7 +103,7 @@ const ViewExercise = ({ activityInfo, customExercises, showView, handleViewClose
           {exercise.files && exercise.files.map((file, index) => (
             <Carousel.Item key={index}>
               {file.fileType === 'audio/mpeg' &&
-                <div className="img-thumbnail w-100 pt-2 pl-5 pr-5 bg-light audio-wrapper">
+                <div className="img-thumbnail w-100 pt-2 ps-5 pe-5 bg-light audio-wrapper">
                   <audio controls className="w-100 mt-4">
                     <source src={file.url || `${process.env.REACT_APP_ADMIN_API_BASE_URL}/file/${file.id}`} type="audio/ogg" />
                   </audio>
@@ -131,10 +131,10 @@ const ViewExercise = ({ activityInfo, customExercises, showView, handleViewClose
           </p>
         )}
         {!readOnly && (activityInfo?.sets > 0 || exercise?.sets > 0) && (
-          <Form.Row className="mt-2">
-            <Form.Group as={Col} controlId="formSets">
+          <Row className="gx-2 mt-2">
+            <Form.Group className="mb-3" as={Col} controlId="formSets">
               <Form.Label>{translate('exercise.sets')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="number"
                 min={0}
@@ -149,9 +149,9 @@ const ViewExercise = ({ activityInfo, customExercises, showView, handleViewClose
                 {translate('exercise.sets.required')}
               </Form.Control.Feedback>
             </Form.Group>
-            <Form.Group as={Col} controlId="formReps">
+            <Form.Group className="mb-3" as={Col} controlId="formReps">
               <Form.Label>{translate('exercise.reps')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="number"
                 min={0}
@@ -166,7 +166,7 @@ const ViewExercise = ({ activityInfo, customExercises, showView, handleViewClose
                 {translate('exercise.reps.required')}
               </Form.Control.Feedback>
             </Form.Group>
-          </Form.Row>
+          </Row>
         )}
 
         <div className="mt-2">
@@ -185,7 +185,7 @@ const ViewExercise = ({ activityInfo, customExercises, showView, handleViewClose
           </div>
         )}
         {!readOnly && (
-          <Form.Group controlId="formAdditionalInfo">
+          <Form.Group className="mb-3" controlId="formAdditionalInfo">
             <Form.Label>{translate('exercise.additional_information')}</Form.Label>
             <Form.Control
               as="textarea"
@@ -218,10 +218,6 @@ ViewExercise.propTypes = {
   showEdit: PropTypes.bool,
   handleCopy: PropTypes.func,
   handleEdit: PropTypes.func
-};
-
-ViewExercise.defaultProps = {
-  readOnly: true
 };
 
 export default ViewExercise;

@@ -16,6 +16,7 @@ import { getTranslate } from 'react-localize-redux';
 const Room = ({
   callAccessToken,
   isVideoOn,
+  isVideoCall,
   isAudioOn,
   selectedTranscriptingLanguage,
   setIsVideoOn,
@@ -224,7 +225,7 @@ const Room = ({
           />
         </div>
         <ParticipantInvitation
-          isVideoOn={isVideoOn}
+          isVideoCall={isVideoCall}
           participants={participants}
           room={room}
         />
@@ -244,6 +245,7 @@ const Room = ({
 Room.propTypes = {
   callAccessToken: PropTypes.string,
   isVideoOn: PropTypes.bool,
+  isVideoCall: PropTypes.bool,
   isAudioOn: PropTypes.bool,
   selectedTranscriptingLanguage: PropTypes.string,
   setIsVideoOn: PropTypes.func,

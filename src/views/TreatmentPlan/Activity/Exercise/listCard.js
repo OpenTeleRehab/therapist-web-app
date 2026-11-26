@@ -62,7 +62,7 @@ const ListExerciseCard = ({ translate, exerciseIds, customExercises, onSelection
     <>
       {exerciseIds.map(id => {
         const exercise =
-          _.find(activities, { activity_id: id, day, week }) ||
+          _.find(activities, { type: 'exercise', activity_id: id, day, week }) ||
           (previewData && previewData.exercises ? _.find(previewData.exercises, { id }) : undefined);
 
         if (!exercise) {
@@ -132,7 +132,7 @@ const ListExerciseCard = ({ translate, exerciseIds, customExercises, onSelection
                       exercise.title.length <= 50
                         ? <h5 className="card-title">
                           {therapistId === exercise.therapist_id && (
-                            <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                            <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                           )}
                           {exercise.title}
                         </h5>
@@ -142,7 +142,7 @@ const ListExerciseCard = ({ translate, exerciseIds, customExercises, onSelection
                           >
                             <h5 className="card-title">
                               {therapistId === exercise.therapist_id && (
-                                <BsPersonFill size={20} className="owner-btn mr-1 mb-1" />
+                                <BsPersonFill size={20} className="owner-btn me-1 mb-1" />
                               )}
                               {exercise.title}
                             </h5>

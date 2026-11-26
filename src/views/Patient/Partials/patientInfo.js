@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import * as ROUTES from 'variables/routes';
 import settings from 'settings';
 import moment from 'moment';
@@ -25,6 +25,7 @@ import { getOrganizationTherapistAndMaxSms } from 'store/organization/actions';
 import CreatePatient from 'views/Patient/create';
 import Dialog from 'components/Dialog';
 import {
+  abandonUnsentCall,
   getChatRooms,
   selectRoom,
   setIsOnChatPage,
@@ -74,7 +75,7 @@ const PatientInfo = ({ id, translate }) => {
   const [disabledConfirmButton, setDisabledConfirmButton] = useState(false);
   const [isSecondaryTherapist, setIsSecondaryTherapist] = useState(false);
   const [showMessageDialog, setShowMessageDialog] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
   const chatSocket = useContext(RocketchatContext);
   const [phone, setPhone] = useState('');
   const [maxSms, setMaxSms] = useState(2);
@@ -93,7 +94,12 @@ const PatientInfo = ({ id, translate }) => {
 
   useEffect(() => {
     if (id && countries.length) {
-      dispatch(getPatient(id));
+      dispatch(getPatient(id)).then(result => {
+        // No access to this patient (e.g. URL opened by another therapist): back to the patient list.
+        if (!result) {
+          navigate(ROUTES.PATIENT, { replace: true });
+        }
+      });
     }
   }, [dispatch, id, countries]);
 
@@ -136,12 +142,13 @@ const PatientInfo = ({ id, translate }) => {
     }
   }, [therapist]);
 
+  // Depends on the room count, not the array: an empty result stores a new [] that would request the rooms again.
   useEffect(() => {
     if (authToken && therapist && therapist.chat_user_id && therapist.chat_rooms.length && chatRooms.length === 0 && countries.length) {
       dispatch(getChatRooms());
     }
     dispatch(setIsOnChatPage(false));
-  }, [dispatch, authToken, therapist, chatRooms, countries]);
+  }, [dispatch, authToken, therapist, chatRooms.length, countries]);
 
   const handleEdit = (id) => {
     setEditId(id);
@@ -203,7 +210,7 @@ const PatientInfo = ({ id, translate }) => {
       if (result) {
         handleDeleteDialogClose();
         setDisabledConfirmButton(false);
-        history.push(ROUTES.PATIENT);
+        navigate(ROUTES.PATIENT);
       }
     });
   };
@@ -215,7 +222,7 @@ const PatientInfo = ({ id, translate }) => {
       if (findIndex !== -1 && patient.enabled) {
         dispatch(selectRoom(chatRooms[findIndex]));
         loadMessagesInRoom(chatSocket, chatRooms[findIndex].rid, therapist.id);
-        history.push(ROUTES.CHAT_OR_CALL);
+        navigate(ROUTES.CHAT_OR_CALL);
       } else {
         dispatch(showErrorNotification('chat_or_call', 'error_message.chat_nonactivated'));
       }
@@ -224,38 +231,43 @@ const PatientInfo = ({ id, translate }) => {
 
   const handleSelectRoomToCall = () => {
     if (id && patient) {
-      const findIndex = chatRooms.findIndex(r => r.u._id === patient.chat_user_id);
-      const _id = generateHash();
-      const rid = chatRooms[findIndex].rid;
-      const identity = chatRooms[findIndex].u.username;
-      const title = therapist.first_name + ' ' + therapist.last_name;
-      const msg = CALL_STATUS.AUDIO_STARTED;
+      const chatRoom = chatRooms.find(r => r.u._id === patient.chat_user_id);
 
-      if (findIndex !== -1 && patient.enabled) {
-        const newMessage = {
-          _id,
-          rid,
-          msg
-        };
+      if (chatRoom && patient.enabled) {
+        const _id = generateHash();
+        const { rid } = chatRoom;
+        const msg = CALL_STATUS.AUDIO_STARTED;
         const notification = {
           _id,
           rid,
-          identity,
-          title,
+          identity: chatRoom.u.username,
+          title: therapist.first_name + ' ' + therapist.last_name,
           body: msg,
           translatable: false
         };
 
-        sendNewMessage(chatSocket, newMessage, therapist.id);
-        dispatch(selectRoom(chatRooms[findIndex]));
-        dispatch(sendPodcastNotification(notification));
+        // The calling screen works on the call message the server sends back, so it only opens once the message is
+        // sent; and the patient is only notified once the server has it, rather than rung for a call that doesn't exist.
+        // If the server then refuses it or never answers, the calling screen closes again.
+        const isSent = sendNewMessage(
+          chatSocket,
+          { _id, rid, msg },
+          () => dispatch(sendPodcastNotification(notification)),
+          () => dispatch(abandonUnsentCall(_id))
+        );
+        if (!isSent) {
+          dispatch(showErrorNotification('toast_title.error_message', 'error_message.server_error'));
+          return;
+        }
+
+        dispatch(selectRoom(chatRoom));
         dispatch(mutation.setHasStartedCallSuccess(true));
         dispatch(mutation.showIncomingCallSuccess(true));
-        loadMessagesInRoom(chatSocket, chatRooms[findIndex].rid, therapist.id);
+        loadMessagesInRoom(chatSocket, rid, therapist.id);
         setTimeout(() => {
-          markMessagesAsRead(chatSocket, chatRooms[findIndex].rid, therapist.id);
+          markMessagesAsRead(chatSocket, rid, therapist.id);
         }, 1000);
-        history.push(ROUTES.CHAT_OR_CALL);
+        navigate(ROUTES.CHAT_OR_CALL);
       } else {
         dispatch(showErrorNotification('chat_or_call', 'error_message.chat_nonactivated'));
       }
@@ -285,7 +297,7 @@ const PatientInfo = ({ id, translate }) => {
               title: translate('counter_referral.toast.title'),
               message: translate(res.message),
             });
-            history.push(ROUTES.PATIENT);
+            navigate(ROUTES.PATIENT);
           }
         });
       },
@@ -294,13 +306,13 @@ const PatientInfo = ({ id, translate }) => {
 
   return (
     <>
-      <div className="btn-toolbar mb-2 mb-md-0 d-flex float-right mt-3">
+      <div className="btn-toolbar mb-2 mb-md-0 d-flex float-end mt-3">
         <SmsButton
           reachMaxSms={reachMaxSms}
           maxSms={maxSms}
           aria-label="Call"
           variant="link"
-          className="mr-2 btn-circle-lg btn-light-blue"
+          className="me-2 btn-circle-lg btn-light-blue"
           onClick={() => setShowMessageDialog(true)}
         >
           <FaEnvelope size={20} />
@@ -308,7 +320,7 @@ const PatientInfo = ({ id, translate }) => {
         <CallingButton
           aria-label="Call"
           variant="link"
-          className="mr-2 btn-circle-lg btn-light-blue"
+          className="me-2 btn-circle-lg btn-light-blue"
           onClick={() => handleSelectRoomToCall()}
         >
           <FaPhoneAlt size={20} />
@@ -316,13 +328,13 @@ const PatientInfo = ({ id, translate }) => {
         <Button
           aria-label="Chat"
           variant="link"
-          className="mr-4 btn-circle-lg btn-light-blue"
+          className="me-4 btn-circle-lg btn-light-blue"
           onClick={() => handleSelectRoomToChat()}
         >
           <BsFillChatSquareFill size={20} />
         </Button>
         {!isSecondaryTherapist &&
-          <DropdownButton alignRight variant="primary" title={translate('common.action')} className="mr-3">
+          <DropdownButton align="end" variant="primary" title={translate('common.action')} className="me-3">
             <Dropdown.Item onClick={() => handleEdit(formFields.id)}>{translate('common.edit_info')}</Dropdown.Item>
             <Dropdown.Item onClick={() => handleTransfer()}>{translate('common.transfer')}</Dropdown.Item>
             {(keycloak.hasRealmRole(USER_ROLES.MANAGE_PATIENT_REFERRAL_ASSIGNMENT) && patient?.referral_status) && (
@@ -344,11 +356,11 @@ const PatientInfo = ({ id, translate }) => {
       <div className="p-3">
         <h4 className="mb-">{formFields.name}</h4>
         <div className="patient-info">
-          <span className="mr-4"><strong>{translate('common.label_id')}</strong> {formFields.id}</span>
-          <span className="mr-4"><strong>{translate('common.mobile_number')}</strong>: {formFields.phone}</span>
-          <span className="mr-4"><strong>{translate('common.dob')}</strong> {formFields.date_of_birth} ({formFields.age})</span>
-          <span className="mr-4"><strong>{translate('common.label_country')}</strong> {formFields.country}</span>
-          <span className="mr-4">
+          <span className="me-4"><strong>{translate('common.label_id')}</strong> {formFields.id}</span>
+          <span className="me-4"><strong>{translate('common.mobile_number')}</strong>: {formFields.phone}</span>
+          <span className="me-4"><strong>{translate('common.dob')}</strong> {formFields.date_of_birth} ({formFields.age})</span>
+          <span className="me-4"><strong>{translate('common.label_country')}</strong> {formFields.country}</span>
+          <span className="me-4">
             <strong>{translate('common.note')} </strong>
             <OverlayTrigger
               overlay={<Tooltip id="button-tooltip-2">{ formFields.note }</Tooltip>}

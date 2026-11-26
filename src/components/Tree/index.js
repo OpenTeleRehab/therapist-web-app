@@ -79,7 +79,7 @@ const TreeExpandedButton = ({ visible, expanded, onToggle }) => {
   return (
     <>
       {
-        <Button variant="link" className={'p-0 mr-2 ' + (visible ? '' : 'invisible')}
+        <Button variant="link" className={'p-0 me-2 ' + (visible ? '' : 'invisible')}
           onClick={onToggle}>
           {expanded ? (
             <BsCaretDownFill size={15} color="black" />

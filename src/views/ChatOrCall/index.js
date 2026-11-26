@@ -8,8 +8,9 @@ import ChatRoomList from './Partials/ChatRoomList';
 import ChatPanel from './Partials/ChatPanel';
 import RocketchatContext from 'context/RocketchatContext';
 import { USER_STATUS } from 'variables/rocketchat';
-import { sendNewMessage, updateMessage } from '../../utils/rocketchat';
+import { sendNewMessage, updateMessage, loadMessagesInRoom } from '../../utils/rocketchat';
 import { generateHash } from '../../utils/general';
+import { isPatientChatUser, isTherapistChatUser, isPhcWorkerChatUser } from '../../utils/chat';
 import customColorScheme from '../../utils/customColorScheme';
 import _ from 'lodash';
 
@@ -39,6 +40,16 @@ const ChatOrCall = ({ translate }) => {
     };
   }, [authToken, dispatch, therapist, countries]);
 
+  useEffect(() => {
+    // Messages for the selected room are not appended while away from this page, so reload them on return.
+    if (selectedRoom && therapist && chatSocket?.readyState === WebSocket.OPEN) {
+      loadMessagesInRoom(chatSocket, selectedRoom.rid, therapist.id);
+    }
+  }, [chatSocket]);
+
+  // selectedRoom is a copy taken when the room was opened; the room list has its current status.
+  const openRoom = selectedRoom && (chatRooms.find(room => room.rid === selectedRoom.rid) ?? selectedRoom);
+
   const getTotalOnlineUsers = () => {
     const onlineStatus = chatRooms.filter(room => {
       return room.u.status === USER_STATUS.ONLINE;
@@ -51,22 +62,23 @@ const ChatOrCall = ({ translate }) => {
     return <span className={className}>&nbsp;</span>;
   };
 
-  const handleSendMessage = (msg) => {
-    const _id = generateHash();
+  // Returns whether the message was sent. _id lets the caller match the server's copy to the message it shows. onFailed
+  // runs if a sent message is then refused, or its connection closes before the server answers.
+  const handleSendMessage = (msg, _id = generateHash(), onFailed) => {
     const rid = selectedRoom.rid;
     const identity = selectedRoom.u.username;
-    const title = therapist.first_name + ' ' + therapist.last_name;
+    const title = therapist.last_name + ' ' + therapist.first_name;
     const newMessage = { _id, rid, msg };
 
-    sendNewMessage(chatSocket, newMessage, therapist.id);
-
-    dispatch(sendPodcastNotification({
+    // Notify only once the server has the message: a refused one would send the patient to nothing, and each retry
+    // of it would notify them again.
+    return sendNewMessage(chatSocket, newMessage, () => dispatch(sendPodcastNotification({
       _id,
       rid,
       identity,
       title,
-      body: msg,
-    }));
+      body: msg
+    })), onFailed);
   };
 
   const handleUpdateMessage = (_id, msg) => {
@@ -102,13 +114,13 @@ const ChatOrCall = ({ translate }) => {
         <Row className="row-bg">
           <Col lg={3} md={4} sm={12} className={`d-md-flex flex-column chat-sidebar-panel ${hideChatPanel ? 'd-flex' : 'd-none'}`}>
             <div className="chat-sidebar-header pb-1">
-              <h4 className="font-weight-bold mt-3 d-flex align-items-center">
+              <h4 className="fw-bold mt-3 d-flex align-items-center">
                 {translate('chat')}&nbsp;
-                <Badge variant="primary" className="d-flex align-items-center justify-content-center">
+                <Badge bg="primary" className="d-flex align-items-center justify-content-center">
                   {getTotalOnlineUsers()}
                 </Badge>
               </h4>
-              <Form.Group className="search-box-with-icon">
+              <Form.Group className="mb-3 search-box-with-icon">
                 <BsSearch className="search-icon" />
                 <Button
                   aria-label="Clear"
@@ -133,7 +145,7 @@ const ChatOrCall = ({ translate }) => {
                 <Tab eventKey="patient" title={translate('patient')}>
                   <ChatRoomList
                     translate={translate}
-                    chatRooms={chatRooms.filter(item => /^P\d+/.test(item.u.username))}
+                    chatRooms={chatRooms.filter(item => isPatientChatUser(item.u.username))}
                     selectedRoom={selectedRoom}
                     keyword={searchValue}
                     therapist={therapist}
@@ -145,7 +157,7 @@ const ChatOrCall = ({ translate }) => {
                 <Tab eventKey="therapist" title={translate('therapist')}>
                   <ChatRoomList
                     translate={translate}
-                    chatRooms={chatRooms.filter(item => item.u.username.startsWith('T'))}
+                    chatRooms={chatRooms.filter(item => isTherapistChatUser(item.u.username))}
                     selectedRoom={selectedRoom}
                     keyword={searchValue}
                     therapist={therapist}
@@ -157,7 +169,7 @@ const ChatOrCall = ({ translate }) => {
                 <Tab eventKey="phc_worker" title={translate('phc_worker')}>
                   <ChatRoomList
                     translate={translate}
-                    chatRooms={chatRooms.filter(item => item.u.username.startsWith('PHC'))}
+                    chatRooms={chatRooms.filter(item => isPhcWorkerChatUser(item.u.username))}
                     selectedRoom={selectedRoom}
                     keyword={searchValue}
                     therapist={therapist}
@@ -173,7 +185,7 @@ const ChatOrCall = ({ translate }) => {
             <ChatPanel
               translate={translate}
               chatUserId={therapist.chat_user_id}
-              selectedRoom={selectedRoom}
+              selectedRoom={openRoom}
               messages={messages}
               userStatus={renderUserStatus}
               hideChatPanel={setHideChatPanel}

@@ -19,7 +19,7 @@ export const renderStatusBadge = (treatmentPlan) => {
   }
 
   return (
-    <Badge pill variant={STATUS_VARIANTS[status]}>
+    <Badge pill bg={STATUS_VARIANTS[status]}>
       <Translate id={`common.${status}`} />
     </Badge>
   );
