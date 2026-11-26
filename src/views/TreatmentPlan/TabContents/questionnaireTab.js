@@ -63,12 +63,12 @@ const QuestionnaireTab = () => {
           );
           return {
             submitted_date: questionnaire.submitted_date ? moment(questionnaire.submitted_date).format(settings.date_format) : '',
-            title: <span
-              className="questionnaire-title"
-              dangerouslySetInnerHTML={{
-                __html: `<strong class="title">${questionnaire.title}</strong><div class="description">${questionnaire.description}</div>`
-              }}
-            />,
+            title: (
+              <span className="questionnaire-title">
+                <strong className="title">{questionnaire.title}</strong>
+                <div className="description">{questionnaire.description}</div>
+              </span>
+            ),
             number_of_question: questionnaire.questions.length,
             score: questionnaire.score,
             action
