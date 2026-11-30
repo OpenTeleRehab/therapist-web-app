@@ -19,7 +19,7 @@ const NextAppointmentFilterCell = ({ filter, onFilter }) => {
   const handleApply = (event) => {
     setDate(event);
     if (typeof event === 'object') {
-      onFilter({ value: event.format(settings.date_format) });
+      onFilter({ value: event.clone().utc().format('YYYY-MM-DD HH:mm:ss') });
     }
     if (typeof event === 'string') {
       setDate('');

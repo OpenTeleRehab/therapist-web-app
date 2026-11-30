@@ -250,18 +250,14 @@ const Patient = () => {
                     )}
                     {unread > 0 && (
                       <div className="notify-list-item me-2">
-                        <Button className="text-decoration-none p-0" onClick={(event) => handleSelectRoomToCall(event, user)} variant="link">
-                          <BsChatDotsFill className="chat-icon me-1" size={20} color={scssColors.primary}/>
-                          <sup>{unread > 99 ? '99+' : unread}</sup>
-                        </Button>
+                        <BsChatDotsFill onClick={(event) => handleSelectRoomToCall(event, user)} className="chat-icon me-1" size={20} color={scssColors.primary}/>
+                        <sup>{unread > 99 ? '99+' : unread}</sup>
                       </div>
                     )}
                     {appointmentCount > 0 && (
                       <div className="notify-list-item">
-                        <Button className="text-decoration-none p-0" onClick={(event) => handleNavigateAppointment(event, user)} variant="link">
-                          <RiCalendar2Line className="chat-icon me-1" size={20} color={scssColors.primary}/>
-                          <sup>{appointmentCount > 99 ? '99+' : appointmentCount}</sup>
-                        </Button>
+                        <RiCalendar2Line onClick={(event) => handleNavigateAppointment(event, user)} className="chat-icon me-1" size={20} color={scssColors.primary}/>
+                        <sup>{appointmentCount > 99 ? '99+' : appointmentCount}</sup>
                       </div>
                     )}
                   </div>

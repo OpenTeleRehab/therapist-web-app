@@ -36,9 +36,12 @@ import { FaRegCheckSquare } from 'react-icons/fa';
 import _ from 'lodash';
 import Select from 'react-select';
 import scssColors from 'scss/custom.scss';
+import { useKeycloak } from '@react-keycloak/web';
+import { USER_ROLES } from 'variables/user';
 
 const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExercise, viewExercise, setShowPreview, isOwnCreated, oldSelectedExercises, showPreview }) => {
   const dispatch = useDispatch();
+  const { keycloak } = useKeycloak();
   const { loading, exercises, filters, totalCount } = useSelector(state => state.exercise);
   const { exerciseCategoryTreeData } = useSelector((state) => state.category);
   const [pageSize, setPageSize] = useState(60);
@@ -166,14 +169,16 @@ const Exercise = ({ translate, selectedExercises, onSectionChange, setViewExerci
                   id="showFavoriteExercisesOnly"
                   onChange={handleCheckBoxChange}
                 />
-                <Form.Check
-                  type="checkbox"
-                  name="my_contents_only"
-                  className="mt-3"
-                  label={translate('library.show_my_contents_only')}
-                  id="showMyExercisesOnly"
-                  onChange={handleCheckBoxChange}
-                />
+                {keycloak.hasRealmRole(USER_ROLES.MANAGE_EXERCISE) && (
+                  <Form.Check
+                    type="checkbox"
+                    name="my_contents_only"
+                    className="mt-3"
+                    label={translate('library.show_my_contents_only')}
+                    id="showMyExercisesOnly"
+                    onChange={handleCheckBoxChange}
+                  />
+                )}
               </Form.Group>
               <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
