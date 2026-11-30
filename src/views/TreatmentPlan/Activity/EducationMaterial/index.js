@@ -39,9 +39,12 @@ import _ from 'lodash';
 import Select from 'react-select';
 import scssColors from '../../../../scss/custom.scss';
 import { MATERIAL_TYPE } from '../../../../variables/activity';
+import { useKeycloak } from '@react-keycloak/web';
+import { USER_ROLES } from 'variables/user';
 
 const EducationMaterial = ({ translate, selectedMaterials, onSectionChange, viewEducationMaterial, setViewEducationMaterial, setShowPreview, isOwnCreated, oldSelectedMaterials, showPreview }) => {
   const dispatch = useDispatch();
+  const { keycloak } = useKeycloak();
   const { loading, educationMaterials, filters, totalCount } = useSelector(state => state.educationMaterial);
   const { educationMaterialCategoryTreeData } = useSelector((state) => state.category);
   const [pageSize, setPageSize] = useState(60);
@@ -170,14 +173,16 @@ const EducationMaterial = ({ translate, selectedMaterials, onSectionChange, view
                   id="showFavoriteMaterialsOnly"
                   onChange={handleCheckBoxChange}
                 />
-                <Form.Check
-                  type="checkbox"
-                  name="my_contents_only"
-                  className="mt-3"
-                  label={translate('library.show_my_contents_only')}
-                  id="showMyMaterialsOnly"
-                  onChange={handleCheckBoxChange}
-                />
+                {keycloak.hasRealmRole(USER_ROLES.MANAGE_EDUCATION_MATERIAL) && (
+                  <Form.Check
+                    type="checkbox"
+                    name="my_contents_only"
+                    className="mt-3"
+                    label={translate('library.show_my_contents_only')}
+                    id="showMyMaterialsOnly"
+                    onChange={handleCheckBoxChange}
+                  />
+                )}
               </Form.Group>
               <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>

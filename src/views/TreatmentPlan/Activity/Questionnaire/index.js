@@ -36,10 +36,13 @@ import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import { FaRegCheckSquare } from 'react-icons/fa';
 import _ from 'lodash';
 import scssColors from '../../../../scss/custom.scss';
+import { useKeycloak } from '@react-keycloak/web';
+import { USER_ROLES } from 'variables/user';
 import Select from 'react-select';
 
 const Questionnaire = ({ translate, selectedQuestionnaires, onSectionChange, viewQuestionnaire, setViewQuestionnaire, setShowPreview, isOwnCreated, oldSelectedQuestionnaires, showPreview }) => {
   const dispatch = useDispatch();
+  const { keycloak } = useKeycloak();
   const { loading, questionnaires, filters, totalCount } = useSelector(state => state.questionnaire);
   const { questionnaireCategoryTreeData } = useSelector((state) => state.category);
   const [pageSize, setPageSize] = useState(60);
@@ -168,14 +171,16 @@ const Questionnaire = ({ translate, selectedQuestionnaires, onSectionChange, vie
                   id="showFavoritesOnly"
                   onChange={handleCheckBoxChange}
                 />
-                <Form.Check
-                  type="checkbox"
-                  name="my_contents_only"
-                  className="mt-3"
-                  label={translate('library.show_my_contents_only')}
-                  id="showMyContentsOnly"
-                  onChange={handleCheckBoxChange}
-                />
+                {keycloak.hasRealmRole(USER_ROLES.MANAGE_QUESTIONNAIRE) && (
+                  <Form.Check
+                    type="checkbox"
+                    name="my_contents_only"
+                    className="mt-3"
+                    label={translate('library.show_my_contents_only')}
+                    id="showMyContentsOnly"
+                    onChange={handleCheckBoxChange}
+                  />
+                )}
               </Form.Group>
               <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
