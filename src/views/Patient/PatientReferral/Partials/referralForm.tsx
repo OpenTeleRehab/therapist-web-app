@@ -20,6 +20,7 @@ import useToast from 'components/V2/Toast';
 import { useInvalidate } from 'hooks/useInvalidate';
 import { getPatient } from 'store/patient/actions';
 import Input from 'components/V2/Form/Input';
+import { showSpinner } from 'store/spinnerOverlay/actions';
 
 type ReferralPatientProps = {
   patientId: number;
@@ -36,7 +37,7 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
   const { data: clinics } = useList<IProvinceResource>(END_POINTS.CLINIC_BY_USER_COUNTRY);
   const { data: provinces } = useList<IProvinceResource>(END_POINTS.PROVINCE_BY_USER_COUNTRY);
   const { data: regions } = useList<IRegionResource>(END_POINTS.REGION);
-  const { mutate: createReferral } = useCreate<IReferralRequest>(END_POINTS.PATIENT_REFERRAL);
+  const { mutate: createReferral, isPending } = useCreate<IReferralRequest>(END_POINTS.PATIENT_REFERRAL);
   const { control, handleSubmit, watch, setValue } = useForm<IReferralForm>({
     defaultValues: {
       patient_id: patientId,
@@ -82,7 +83,11 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
       request_reason: data.request_reason,
     };
 
+    dispatch(showSpinner(true));
     createReferral(payload, {
+      onSettled: () => {
+        dispatch(showSpinner(false));
+      },
       onSuccess: (res) => {
         showToast({
           title: t('patient.referral'),
@@ -168,7 +173,7 @@ const ReferralPatientForm = ({ patientId }: ReferralPatientProps) => {
         </Form.Group>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={isPending}>
           {t('common.save')}
         </Button>
         <Button variant="outline-dark" onClick={closeDialog}>
