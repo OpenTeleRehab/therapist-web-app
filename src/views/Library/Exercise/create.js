@@ -453,9 +453,15 @@ const CreateExercise = ({ translate }) => {
                     <Form.Control
                       type="number"
                       name="sets"
+                      min={1}
                       placeholder={translate('exercise.sets.placeholder')}
                       value={formFields.sets}
                       onChange={handleChange}
+                      onKeyDown={(e) => {
+                        if (e.key === '-' || e.key === 'e') {
+                          e.preventDefault();
+                        }
+                      }}
                       isInvalid={setsError}
                       disabled={isTranslate}
                     />
@@ -469,9 +475,15 @@ const CreateExercise = ({ translate }) => {
                     <Form.Control
                       type="number"
                       name="reps"
+                      min={1}
                       placeholder={translate('exercise.reps.placeholder')}
                       value={formFields.reps}
                       onChange={handleChange}
+                      onKeyDown={(e) => {
+                        if (e.key === '-' || e.key === 'e') {
+                          e.preventDefault();
+                        }
+                      }}
                       isInvalid={repsError}
                       disabled={isTranslate}
                     />
