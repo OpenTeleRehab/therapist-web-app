@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import 'react-step-progress-bar/styles.css';
 import { getTranslate } from 'react-localize-redux';
 import CustomTable from '../../../components/Table';
 import { getPatientsByIds } from '../../../store/patient/actions';
