@@ -304,7 +304,22 @@ export const appendNewMessage = (payload, socket) => (dispatch, getState) => {
       : [...messages, payload]));
   }
 
-  if (chatRooms.some(room => room.rid === payload.rid)) {
+  const listedRoom = chatRooms.find(room => room.rid === payload.rid);
+
+  if (listedRoom) {
+    const isLastMessage = listedRoom.lastMessage?._id === payload._id;
+    // A message arrives again when it is edited, as a call's message is on each status change. It was already counted,
+    // and is only the room's last message if it was before.
+    if (payload.isEdited || isLastMessage) {
+      if (isLastMessage) {
+        dispatch(mutation.updateLastMessageSuccess(updateRooms(chatRooms, room => room.rid === payload.rid, room => ({
+          ...room,
+          lastMessage: payload
+        }))));
+      }
+      return;
+    }
+
     const isUnread = !isOpenRoom && authUserId !== payload.u._id;
     dispatch(mutation.updateLastMessageSuccess(updateRooms(chatRooms, room => room.rid === payload.rid, room => ({
       ...room,

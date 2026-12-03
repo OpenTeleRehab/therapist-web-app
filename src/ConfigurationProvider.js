@@ -69,7 +69,11 @@ const ConfigurationProvider = ({ children }) => {
   }, [profile, countries, dispatch]);
 
   useEffect(() => {
-    if (profile && profile.chat_user_id) {
+    // The profile is reloaded after saving it or creating a patient. Keep the socket that is already open: each open
+    // socket receives every message, so a second one would count them twice.
+    const isSocketLive = [WebSocket.CONNECTING, WebSocket.OPEN].includes(chatSocket?.readyState);
+
+    if (profile && profile.chat_user_id && !isSocketLive) {
       const subscribeIds = {
         loginId: getUniqueId(profile.id),
         roomMessageId: getUniqueId(profile.id),
