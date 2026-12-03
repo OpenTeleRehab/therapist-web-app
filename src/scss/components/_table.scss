@@ -14,20 +14,46 @@
 		color: $primary;
 	}
 
+	.activity-completion-progress {
+		&-bar {
+			width: 60px;
+			height: 8px;
+			background-color: $light;
+		}
+
+		&-value {
+			min-width: 2.25rem;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	.notify-list-item .btn-link:focus:not(:focus-visible) {
+		outline: none;
+		box-shadow: none !important;
+	}
+
 	.hover-primary {
 		&:hover {
 			background-color: $secondary;
 			color: $white;
 
-			.notify-list-item {
-				.btn {
-					&-link {
-						color: $white !important;
+			> * {
+				--#{$prefix}table-bg: transparent;
+				--#{$prefix}table-color-state: #{$white};
+			}
 
-						svg {
-							color: $white !important;
-						}
-					}
+			sup {
+				color: $white;
+			}
+
+			.activity-completion-progress-bar {
+				background-color: rgba($white, 0.3);
+			}
+
+			.notify-list-item .btn-link {
+				&,
+				& * {
+					color: $white !important;
 				}
 			}
 		}

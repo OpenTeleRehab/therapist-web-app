@@ -2,10 +2,8 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Badge, Button, Nav, Tab } from 'react-bootstrap';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { TiWarning } from 'react-icons/ti';
 import { BsPlus, BsChatDotsFill } from 'react-icons/bs';
 import { RiCalendar2Line } from 'react-icons/ri';
-import { ProgressBar } from 'react-step-progress-bar';
 import PropTypes from 'prop-types';
 import moment from 'moment/moment';
 import _ from 'lodash';
@@ -18,11 +16,9 @@ import AgeCalculation from 'utils/age';
 import { renderStatusBadge } from 'utils/treatmentPlan';
 import { getTranslate } from 'react-localize-redux';
 import settings from 'settings';
-import scssColors from 'scss/custom.scss';
 import { getChatRooms, selectRoom } from '../../store/rocketchat/actions';
 import { getTherapistsByClinic } from 'store/therapist/actions';
 import customColorScheme from '../../utils/customColorScheme';
-import 'react-step-progress-bar/styles.css';
 import { loadMessagesInRoom } from '../../utils/rocketchat';
 import { showErrorNotification } from '../../store/notification/actions';
 import RocketchatContext from '../../context/RocketchatContext';
@@ -30,8 +26,10 @@ import { getTransfers } from '../../store/transfer/actions';
 import { getNextAppointment } from '../../utils/appointment';
 import queryString from 'query-string';
 import Transfer from './Transfer';
+import ActivityCompletionProgress from './Partials/activityCompletionProgress';
+import PainThresholdAlert from './Partials/painThresholdAlert';
+import NotificationButton, { toCount } from './Partials/notificationButton';
 import PatientReferralList from './PatientReferral';
-import { APPOINTMENT_STATUS } from 'variables/appointment';
 import { USER_GROUPS, USER_ROLES } from 'variables/user';
 import { useOne } from 'hooks/useOne';
 import { END_POINTS } from 'variables/endPoint';
@@ -234,30 +232,37 @@ const Patient = () => {
               rows={users.map(user => {
                 const transfer = transfers.find(item => item.patient_id === user.id && item.therapist_type === 'lead');
                 const room = chatRooms.find(r => r.u._id === user.chat_user_id);
-                const unread = room ? room.unread : 0;
-                const appointmentCount = user.invited_appointment_count + user.unread_appointment_count;
+                const unread = toCount(room?.unread);
+                const appointmentCount = toCount(user.invited_appointment_count) + toCount(user.unread_appointment_count);
 
                 const notification = (
                   <div className="notify-lists d-flex align-items-center">
                     <div className="notify-list-item me-2">
-                      <ProgressBar width={60} percent={user.completed_percent || 0}/>
+                      <ActivityCompletionProgress percent={user.completed_percent} translate={translate}/>
                     </div>
                     {user.total_pain_threshold > 0 && (
                       <div className="notify-list-item me-2">
-                        <TiWarning className="threshold-icon me-1" size={20} color={scssColors.orange}/>
-                        <sup>{user.total_pain_threshold}</sup>
+                        <PainThresholdAlert count={user.total_pain_threshold} translate={translate}/>
                       </div>
                     )}
                     {unread > 0 && (
                       <div className="notify-list-item me-2">
-                        <BsChatDotsFill onClick={(event) => handleSelectRoomToCall(event, user)} className="chat-icon me-1" size={20} color={scssColors.primary}/>
-                        <sup>{unread > 99 ? '99+' : unread}</sup>
+                        <NotificationButton
+                          icon={BsChatDotsFill}
+                          count={unread}
+                          label={translate('patient.unread_messages', { count: unread })}
+                          onClick={(event) => handleSelectRoomToCall(event, user)}
+                        />
                       </div>
                     )}
                     {appointmentCount > 0 && (
                       <div className="notify-list-item">
-                        <RiCalendar2Line onClick={(event) => handleNavigateAppointment(event, user)} className="chat-icon me-1" size={20} color={scssColors.primary}/>
-                        <sup>{appointmentCount > 99 ? '99+' : appointmentCount}</sup>
+                        <NotificationButton
+                          icon={RiCalendar2Line}
+                          count={appointmentCount}
+                          label={translate('patient.appointment_updates', { count: appointmentCount })}
+                          onClick={(event) => handleNavigateAppointment(event, user)}
+                        />
                       </div>
                     )}
                   </div>
