@@ -14,11 +14,14 @@ import { useUpdate } from 'hooks/useUpdate';
 import useToast from 'components/V2/Toast';
 import InterviewHistoryDialog from './Partials/InterviewHistoryDialog';
 import { useInvalidate } from 'hooks/useInvalidate';
+import { useAppDispatch } from 'hooks/useAppDispatch';
+import { showSpinner } from 'store/spinnerOverlay/actions';
 
 const CustomTable = Table as any;
 
 const PatientReferralList = () => {
   const t: any = useTranslate();
+  const dispatch = useAppDispatch();
   const { openDialog } = useDialog();
   const { showToast } = useToast();
   const invalidate = useInvalidate();
@@ -29,7 +32,7 @@ const PatientReferralList = () => {
   const [filters, setFilters] = useState([]);
   const [showInterviewHistory, setShowInterviewHistory] = useState(false);
   const [interviewPatientId, setInterviewPatientId] = useState<number | null>(null);
-  const { mutate: acceptPatientReferral } = useUpdate(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT);
+  const { mutate: acceptPatientReferral, isPending: isAccepting } = useUpdate(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT);
   const { data: referralAssignments } = useList<IReferralAssignmentResource>(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT, {
     page_size: pageSize,
     page: currentPage + 1,
@@ -67,7 +70,11 @@ const PatientReferralList = () => {
   };
 
   const handleAccept = (referralAssignmentId: number) => {
+    dispatch(showSpinner(true));
     acceptPatientReferral({ id: `${referralAssignmentId}/accept`, payload: { status: 'accepted' } }, {
+      onSettled: () => {
+        dispatch(showSpinner(false));
+      },
       onSuccess: (res) => {
         invalidate(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT_COUNT);
         showToast({
@@ -93,6 +100,7 @@ const PatientReferralList = () => {
             size="sm"
             className="d-flex justify-content-center align-items-center"
             onClick={() => handleAccept(ra.id)}
+            disabled={isAccepting}
           >
             <FaCheck /> {t('common.accept')}
           </Button>
@@ -119,7 +127,7 @@ const PatientReferralList = () => {
         action,
       };
     });
-  }, [referralAssignments, t]);
+  }, [referralAssignments, t, isAccepting]);
 
   const columns = useMemo(() => [
     { name: 'identity', title: t('common.id') },

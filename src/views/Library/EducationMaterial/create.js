@@ -290,7 +290,7 @@ const CreateEducationMaterial = ({ translate }) => {
               </FileInput>
             </Form.Group>
 
-            <Accordion className="material-category-wrapper" defaultActiveKey={1}>
+            <Accordion className="material-category-wrapper" defaultActiveKey={id ? null : 1}>
               {
                 categoryTreeData.map((category, index) => (
                   <Card key={index}>

@@ -9,6 +9,8 @@ import { useForm } from 'react-hook-form';
 import { END_POINTS } from 'variables/endPoint';
 import useToast from 'components/V2/Toast';
 import { useInvalidate } from 'hooks/useInvalidate';
+import { useAppDispatch } from 'hooks/useAppDispatch';
+import { showSpinner } from 'store/spinnerOverlay/actions';
 
 type DeclineFormProps = {
   referralAssignmentId: number;
@@ -16,14 +18,19 @@ type DeclineFormProps = {
 
 const DeclineForm = ({ referralAssignmentId }: DeclineFormProps) => {
   const t: any = useTranslate();
+  const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const { showToast } = useToast();
   const { closeDialog } = useDialog();
-  const { mutate: declineReferral } = useUpdate(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT);
+  const { mutate: declineReferral, isPending } = useUpdate(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT);
   const { control, handleSubmit } = useForm();
 
   const onSubmit = handleSubmit(async (data) => {
+    dispatch(showSpinner(true));
     declineReferral({ id: `${referralAssignmentId}/decline`, payload: data }, {
+      onSettled: () => {
+        dispatch(showSpinner(false));
+      },
       onSuccess: (res) => {
         invalidate(END_POINTS.PATIENT_REFERRAL_ASSIGNMENT_COUNT);
         showToast({
@@ -48,7 +55,7 @@ const DeclineForm = ({ referralAssignmentId }: DeclineFormProps) => {
         />
       </DialogBody>
       <DialogFooter>
-        <Button type='submit'>{t('common.save')}</Button>
+        <Button type='submit' disabled={isPending}>{t('common.save')}</Button>
         <Button
           onClick={closeDialog}
           variant="outline-dark"
