@@ -6,7 +6,14 @@ import { selectRoom } from 'store/rocketchat/actions';
 import { formatDate } from 'utils/general';
 import _ from 'lodash';
 import { loadMessagesInRoom } from 'utils/rocketchat';
+import { sentTimeOf } from 'utils/chat';
 import { CALL_STATUS, CHAT_TYPES } from 'variables/rocketchat';
+
+// When the room's last message was sent; rooms without messages (lastMessage is {}) come after all the others.
+const lastMessageTime = (room) => {
+  const time = room.lastMessage?._id ? sentTimeOf(room.lastMessage) : NaN;
+  return Number.isNaN(time) ? -Infinity : time;
+};
 
 const ChatRoomList = (
   {
@@ -31,7 +38,8 @@ const ChatRoomList = (
       return room.name.toLowerCase().includes(searchValue);
     });
   }
-  roomList = _.orderBy(roomList, ['unread', 'u.status', 'name'], ['desc', 'desc', 'asc']);
+  // Latest conversation first.
+  roomList = _.orderBy(roomList, [lastMessageTime, 'name'], ['desc', 'asc']);
 
   const handleSelectRoomToChat = (index) => {
     const selected = roomList[index];
@@ -67,7 +75,7 @@ const ChatRoomList = (
           const { lastMsg, className } = getHighlightText(lastMessage.msg, lastMessage.type);
 
           return (
-            <ListGroup as="ul" key={index}>
+            <ListGroup as="ul" key={room.rid}>
               <ListGroup.Item
                 as="button"
                 className="d-flex justify-content-between align-items-center text-start"
@@ -82,14 +90,14 @@ const ChatRoomList = (
                   </p>
                   <p className={`${className} text-truncate small mb-0`}>{lastMsg}</p>
                 </div>
-                {room.rid !== selected.rid && (
-                  <div className="d-flex flex-column align-items-end">
-                    {unread > 0 && (
-                      <Badge bg="primary" className="d-flex align-items-center justify-content-center">{unread}</Badge>
-                    )}
-                    <p className="text-muted small mb-0">{formatDate(lastMessage._updatedAt)}</p>
-                  </div>
-                )}
+                <div className="d-flex flex-column align-items-end">
+                  {room.rid !== selected.rid && unread > 0 && (
+                    <Badge bg="primary" className="d-flex align-items-center justify-content-center">{unread}</Badge>
+                  )}
+                  <p className={`${room.rid === selected.rid ? '' : 'text-muted '}small mb-0`}>
+                    {formatDate(lastMessage._updatedAt)}
+                  </p>
+                </div>
               </ListGroup.Item>
             </ListGroup>
           );
