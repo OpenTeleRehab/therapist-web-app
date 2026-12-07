@@ -48,9 +48,22 @@ const toggleGuidance = (id) => {
     });
 };
 
+const logout = () => {
+  return axios.post('/user/logout')
+    .then(
+      res => {
+        return res.data;
+      }
+    )
+    .catch((e) => {
+      return e.response?.data;
+    });
+};
+
 export const Auth = {
   getProfile,
   updateProfile,
   updatePassword,
   toggleGuidance,
+  logout,
 };
