@@ -5,7 +5,6 @@ import * as ROUTES from 'variables/routes';
 import PropTypes from 'prop-types';
 import Dialog from 'components/Dialog';
 import { useKeycloak } from '@react-keycloak/web';
-import { Auth } from 'services/auth';
 import { useSelector } from 'react-redux';
 import { chatLogout, unSubscribeEvent } from 'utils/rocketchat';
 import RocketchatContext from 'context/RocketchatContext';
@@ -30,14 +29,13 @@ const Navigation = ({ translate }) => {
 
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const handleConfirm = async () => {
+  const handleConfirm = () => {
     if (isChatConnected) {
       unSubscribeEvent(chatSocket, subscribeIds.roomMessageId);
       unSubscribeEvent(chatSocket, subscribeIds.notifyLoggedId);
       chatLogout(chatSocket, subscribeIds.loginId);
     }
     if (keycloak.authenticated) {
-      await Auth.logout();
       keycloak.logout();
     }
   };
