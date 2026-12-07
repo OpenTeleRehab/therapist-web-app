@@ -3,6 +3,7 @@ import {
   appendNewMessage,
   authenticateChatUser,
   connectWebsocket,
+  getChatRooms,
   getMessagesForSelectedRoom,
   prependOlderMessages,
   updateChatUserStatus,
@@ -36,9 +37,18 @@ const callsOn = (registry, socket, createCalls) => {
   return registry.get(socket);
 };
 
-export const initialChatSocket = (dispatch, subscribeIds, username, password) => {
+const MAX_RECONNECT_DELAY = 30000;
+
+// Milliseconds to wait before reconnecting: doubles with each failed attempt. Random, so that all users don't log in at
+// the same moment after the chat server restarts.
+export const reconnectDelay = (failedAttempts) =>
+  Math.min(1000 * 2 ** failedAttempts, MAX_RECONNECT_DELAY) * (0.5 + Math.random() / 2);
+
+// onLoggedIn runs once the socket can be used; onConnectionLost when it closes, unless the server refused the login.
+export const initialChatSocket = (dispatch, subscribeIds, username, password, { onLoggedIn, onConnectionLost } = {}) => {
   let authUserId = '';
   let authToken = '';
+  let isLoginRefused = false;
   const { loginId, roomMessageId, notifyLoggedId } = subscribeIds;
 
   // register websocket
@@ -67,6 +77,10 @@ export const initialChatSocket = (dispatch, subscribeIds, username, password) =>
     historyRequests.delete(socket);
     // Its older page never arrives; let the user scroll up to ask again on the next socket.
     dispatch(mutation.setLoadingOlderMessagesSuccess(false));
+    // Rocket.Chat blocks an address after repeated refused logins, so don't try those again.
+    if (!isLoginRefused) {
+      onConnectionLost?.();
+    }
   });
 
   socket.addEventListener('message', (e) => {
@@ -79,9 +93,16 @@ export const initialChatSocket = (dispatch, subscribeIds, username, password) =>
       socket.send(JSON.stringify({ msg: 'pong' }));
     } else if (resMessage === 'connected') {
       // connection success => login
-      dispatch(connectWebsocket(true));
       Rocketchat.login(username, { digest: password, algorithm: 'sha-256' })
-        .then(({ data }) => {
+        .then(({ data, isRefused }) => {
+          if (!data?.authToken) {
+            isLoginRefused = !!isRefused;
+            // Closing it makes the login be tried again.
+            if (!isRefused) {
+              socket.close();
+            }
+            return;
+          }
           const options = {
             msg: 'method',
             method: 'login',
@@ -105,7 +126,10 @@ export const initialChatSocket = (dispatch, subscribeIds, username, password) =>
         }
       }
 
-      if (error !== undefined) {
+      if (id === loginId && error !== undefined) {
+        // Closing it makes the login be tried again.
+        socket.close();
+      } else if (error !== undefined) {
         if (sentMessageId !== undefined) {
           dispatch(mutation.updatePendingMessageSuccess(sentMessageId, { failed: true }));
         }
@@ -122,6 +146,9 @@ export const initialChatSocket = (dispatch, subscribeIds, username, password) =>
         authUserId = result.id;
         authToken = token;
         dispatch(authenticateChatUser({ authToken, authUserId, tokenExpiredAt }));
+        // Only now, as the server refuses every other call before the login.
+        dispatch(connectWebsocket(true));
+        onLoggedIn?.();
 
         // subscribe chat room message
         subscribeChatRoomMessage(socket, roomMessageId);
@@ -132,6 +159,11 @@ export const initialChatSocket = (dispatch, subscribeIds, username, password) =>
         const { isOnChatPage, selectedRoom } = store.getState().rocketchat;
         if (isOnChatPage && selectedRoom) {
           loadMessagesInRoom(socket, selectedRoom.rid, store.getState().auth.profile?.id);
+        }
+
+        // Rooms already listed means this is a reconnect: get the unread counts and last messages missed meanwhile.
+        if (store.getState().rocketchat.chatRooms.length) {
+          dispatch(getChatRooms());
         }
 
         // subscribe to user logged status
@@ -194,8 +226,12 @@ export const initialChatSocket = (dispatch, subscribeIds, username, password) =>
 };
 
 // Loads the room's latest page of messages, replacing those shown; or, with before (milliseconds since epoch), the page
-// of messages sent before then, shown above them.
+// of messages sent before then, shown above them. While disconnected it does nothing: the open room's messages load once
+// logged in again.
 export const loadMessagesInRoom = (socket, roomId, patientId, before) => {
+  if (!store.getState().rocketchat.isChatConnected) {
+    return;
+  }
   const id = getUniqueId(patientId);
   const options = {
     msg: 'method',
@@ -238,6 +274,10 @@ export const sendNewMessage = (socket, newMessage, onAccepted, onFailed) => {
 };
 
 export const updateMessage = (socket, message, therapistId) => {
+  // Sending on a socket that is still connecting throws, which would stop the caller, e.g. halfway through hanging up.
+  if (socket?.readyState !== WebSocket.OPEN) {
+    return;
+  }
   const options = {
     msg: 'method',
     method: 'updateMessage',

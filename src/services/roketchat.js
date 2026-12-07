@@ -10,6 +10,7 @@ const createInstance = (userId, authToken) => {
   });
 };
 
+// isRefused tells a login the server rejects from one that may work later (no response, rate limit, server error).
 const login = (user, password) => {
   const instance = createInstance(undefined, undefined);
   return instance.post('login', { user, password })
@@ -18,7 +19,7 @@ const login = (user, password) => {
         return res.data;
       }
     ).catch(e => {
-      return e.response.data;
+      return { isRefused: [400, 401, 403].includes(e.response?.status) };
     });
 };
 

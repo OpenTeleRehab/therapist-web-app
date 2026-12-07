@@ -7,7 +7,7 @@ import { getClinics } from 'store/clinic/actions';
 import { getLanguages } from 'store/language/actions';
 import { getProfile } from 'store/auth/actions';
 import { setChatSubscribeIds } from 'store/rocketchat/actions';
-import { initialChatSocket } from 'utils/rocketchat';
+import { initialChatSocket, reconnectDelay } from 'utils/rocketchat';
 import { getUniqueId } from 'utils/general';
 import { getProfessions } from 'store/profession/actions';
 import { getColorScheme } from 'store/colorScheme/actions';
@@ -26,7 +26,6 @@ import { getTranslate } from 'react-localize-redux';
 import moment from 'moment';
 import { getAppointments } from 'store/appointment/actions';
 
-let chatSocket = null;
 let echo = null;
 
 const ConfigurationProvider = ({ children }) => {
@@ -36,6 +35,8 @@ const ConfigurationProvider = ({ children }) => {
   const profile = useSelector((state) => state.auth.profile);
   const countries = useSelector((state) => state.country.countries);
   const [appLoading, setAppLoading] = useState(true);
+  // In state so that the components using it get the new socket after a reconnect.
+  const [chatSocket, setChatSocket] = useState(null);
 
   useEffect(() => {
     if (appLoading) {
@@ -69,20 +70,46 @@ const ConfigurationProvider = ({ children }) => {
   }, [profile, countries, dispatch]);
 
   useEffect(() => {
-    // The profile is reloaded after saving it or creating a patient. Keep the socket that is already open: each open
-    // socket receives every message, so a second one would count them twice.
-    const isSocketLive = [WebSocket.CONNECTING, WebSocket.OPEN].includes(chatSocket?.readyState);
+    if (!profile?.chat_user_id) {
+      return;
+    }
 
-    if (profile && profile.chat_user_id && !isSocketLive) {
+    let socket;
+    let reconnectTimer;
+    let failedAttempts = 0;
+    let isStopped = false;
+
+    const connect = () => {
       const subscribeIds = {
         loginId: getUniqueId(profile.id),
         roomMessageId: getUniqueId(profile.id),
         notifyLoggedId: getUniqueId(profile.id)
       };
       dispatch(setChatSubscribeIds(subscribeIds));
-      chatSocket = initialChatSocket(dispatch, subscribeIds, profile.identity, profile.chat_password);
-    }
-  }, [profile, dispatch]);
+      socket = initialChatSocket(dispatch, subscribeIds, profile.identity, profile.chat_password, {
+        // Only a login resets the delay: a socket that opens but can't log in closes again, and would retry at once.
+        onLoggedIn: () => {
+          failedAttempts = 0;
+        },
+        onConnectionLost: () => {
+          if (!isStopped) {
+            reconnectTimer = setTimeout(connect, reconnectDelay(failedAttempts++));
+          }
+        }
+      });
+      setChatSocket(socket);
+    };
+
+    connect();
+
+    return () => {
+      isStopped = true;
+      clearTimeout(reconnectTimer);
+      socket.close();
+    };
+    // Not the profile itself, which is reloaded after saving it or creating a patient: each open socket receives every
+    // message, so a second one would count them twice.
+  }, [profile?.id, profile?.chat_user_id, profile?.identity, profile?.chat_password, dispatch]);
 
   useEffect(() => {
     if (profile && !appLoading && translate && !echo) {
