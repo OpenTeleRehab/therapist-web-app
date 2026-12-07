@@ -45,7 +45,8 @@ const getPatientByPhoneNumber = (phone, patientId) => {
       }
     )
     .catch((e) => {
-      return e.response.data;
+      // No response when the request did not reach the server.
+      return e.response?.data ?? { success: false };
     });
 };
 

@@ -35,6 +35,7 @@ import _ from 'lodash';
 import { USER_GROUPS } from 'variables/user';
 import { getPhcServiceIdentity, getPhcServiceName } from 'utils/phcService';
 import { useMutationAction } from 'hooks/useMutationAction';
+import { normalizePhone } from 'utils/phoneNumber';
 
 const CreatePatient = ({ show, handleClose, editId }) => {
   const dispatch = useDispatch();
@@ -61,7 +62,6 @@ const CreatePatient = ({ show, handleClose, editId }) => {
   const [errorLastName, setErrorLastName] = useState(false);
   const [errorClass, setErrorClass] = useState('');
   const [errorPhoneMessage, setErrorPhoneMessage] = useState('');
-  const [phoneExist, setPhoneExist] = useState(false);
   const [errorGender, setErrorGender] = useState(false);
   const [errorInvalidDob, setErrorInvalidDob] = useState(false);
   const [errorLocation, setErrorLocation] = useState(false);
@@ -198,27 +198,14 @@ const CreatePatient = ({ show, handleClose, editId }) => {
         setFormFields({ ...formFields, date_of_birth: '', age: '' });
       }
     }
-
-    let formValues = formFields;
-    if (formFields.phone) {
-      const phoneValue = formFields.phone;
-      const numOnly = phoneValue.split(formFields.dial_code);
-      if (numOnly[1].match('^0')) {
-        formValues = { ...formFields, phone: formFields.dial_code + numOnly[1].slice(1) };
-      }
-
-      if (formValues.phone) {
-        therapistService.getPatientByPhoneNumber(formValues.phone, editId || '').then(res => {
-          if (res.data > 0) {
-            setPhoneExist(true);
-          } else {
-            setPhoneExist(false);
-          }
-        });
-      }
-    }
     // eslint-disable-next-line
-  }, [dob, formFields.therapist_id, formFields.phone]);
+  }, [dob, formFields.therapist_id]);
+
+  // Undefined when it cannot tell: the patient service checks again when saving.
+  const checkPhoneExists = (phone) => {
+    return therapistService.getPatientByPhoneNumber(phone, editId || '')
+      .then(res => (res?.success ? res.data > 0 : undefined));
+  };
 
   const resetData = () => {
     setErrorCountry(false);
@@ -227,7 +214,6 @@ const CreatePatient = ({ show, handleClose, editId }) => {
     setErrorLastName(false);
     setErrorGender(false);
     setErrorInvalidDob(false);
-    setPhoneExist(false);
     setFormFields({
       first_name: '',
       last_name: '',
@@ -304,16 +290,20 @@ const CreatePatient = ({ show, handleClose, editId }) => {
     );
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     let canSave = true;
 
     let formValues = formFields;
-    if (formFields.phone === '' || formFields.phone === undefined || formFields.dial_code === formFields.phone) {
+    const phone = normalizePhone(formFields.phone, formFields.dial_code);
+    if (!phone || phone === formFields.dial_code) {
       canSave = false;
       setErrorClass('d-block text-danger invalid-feedback');
       setErrorPhoneMessage(translate('error.phone'));
     } else {
-      if (phoneExist) {
+      // Checked for the number as it is now, not as it was being typed.
+      const exists = await checkPhoneExists(phone);
+
+      if (exists === true) {
         canSave = false;
         setErrorClass('d-block text-danger invalid-feedback');
         setErrorPhoneMessage(translate('error_message.phone_exists'));
@@ -322,11 +312,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
         canSave = true;
       }
 
-      const phoneValue = formFields.phone;
-      const numOnly = phoneValue.split(formFields.dial_code);
-      if (numOnly[1].match('^0')) {
-        formValues = { ...formFields, phone: formFields.dial_code + numOnly[1].slice(1) };
-      }
+      formValues = { ...formFields, phone };
     }
 
     if (formFields.first_name === '') {
@@ -444,6 +430,8 @@ const CreatePatient = ({ show, handleClose, editId }) => {
             }
             onChange={(value, country) => {
               setFormFields({ ...formFields, phone: value, dial_code: country.dialCode });
+              // The error is of the number saved before: it is checked again when saving.
+              setErrorClass('invalid-feedback');
             }}
           />
           <Form.Control.Feedback type="invalid" class={errorClass}>
