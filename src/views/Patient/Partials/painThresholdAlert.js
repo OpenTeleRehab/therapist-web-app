@@ -15,8 +15,8 @@ const PainThresholdAlert = ({ count, translate }) => {
   const label = translate('patient.pain_threshold_alert', { count: value });
 
   return (
-    <span className="pain-threshold-alert d-inline-flex align-items-center" role="img" aria-label={label}>
-      <TiWarning className="threshold-icon me-1" size={20} color={scssColors.orange} aria-hidden="true"/>
+    <span className="btn btn-link text-decoration-none p-0 d-inline-flex align-items-center" role="img" aria-label={label}>
+      <TiWarning className="chat-icon me-1" size={24} color={scssColors.orange} aria-hidden="true"/>
       <sup aria-hidden="true">{formatCount(value)}</sup>
     </span>
   );
