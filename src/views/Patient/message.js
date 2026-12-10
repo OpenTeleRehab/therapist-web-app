@@ -72,8 +72,8 @@ const Message = ({ show, handleClose, patientId, phone, handleCheckMaxSms, reach
       onConfirm={handleSendSms}
       confirmLabel={translate('patient.message.send')}
     >
-      <div className="chat-message-list" style={{ height: '50vh' }}>
-        {messages.length > 0 && (
+      <div className="chat-message-list" style={{ maxHeight: '50vh' }}>
+        {messages.length > 0 ? (
           messages.map((item, index) => {
             // eslint-disable-next-line
             const { message, sentAt, created_at } = item;
@@ -108,6 +108,10 @@ const Message = ({ show, handleClose, patientId, phone, handleCheckMaxSms, reach
               </div>
             );
           })
+        ) : (
+          <div className="d-flex justify-content-center align-items-center py-5">
+            <big className="text-muted">{translate('common.no_data')}</big>
+          </div>
         )}
         <div ref={messageEndRef} />
       </div>
