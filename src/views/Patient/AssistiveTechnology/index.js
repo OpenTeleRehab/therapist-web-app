@@ -233,21 +233,34 @@ const AssistiveTechnologyHistory = () => {
     setShow(true);
   };
 
+  // A follow-up whose appointment was cancelled counts as none, so a new one can be created.
+  const hasActiveFollowUp = (patientAssistiveTechnology) => {
+    const appointment = patientAssistiveTechnology && patientAssistiveTechnology.appointment;
+
+    return !!patientAssistiveTechnology?.follow_up_date && !(appointment && [appointment.therapist_status, appointment.patient_status].includes('cancelled'));
+  };
+
   const handleEdit = (row) => {
     const patientAssistiveTechnology = patientAssistiveTechnologies.find(patientAssistive => patientAssistive.id === row.id);
+
     setEditId(row.id);
     setFormFields({
       ...formFields,
       assistiveTechnologyId: row.assistive_technology_id
     });
-    setShowFollowUpAppointment(row.follow_up_date);
     setProvisionDate(moment(row.provision_date, 'DD/MM/YYYY'));
-    setFollowUpDate(row.follow_up_date ? moment(row.follow_up_date, 'DD/MM/YYYY') : '');
 
-    if (patientAssistiveTechnology.appointment) {
-      setFrom(moment.utc(patientAssistiveTechnology.appointment.start_date).local());
-      setTo(moment.utc(patientAssistiveTechnology.appointment.end_date).local());
-      setAppointmentType(patientAssistiveTechnology.appointment.type || APPOINTMENT_TYPE.ONLINE);
+    if (hasActiveFollowUp(patientAssistiveTechnology)) {
+      const appointment = patientAssistiveTechnology.appointment;
+
+      setShowFollowUpAppointment(true);
+      setFollowUpDate(moment(row.follow_up_date, 'DD/MM/YYYY'));
+
+      if (appointment) {
+        setAppointmentType(appointment.type || APPOINTMENT_TYPE.ONLINE);
+        setFrom(moment.utc(appointment.start_date).local());
+        setTo(moment.utc(appointment.end_date).local());
+      }
     }
     setShow(true);
   };
@@ -534,7 +547,7 @@ const AssistiveTechnologyHistory = () => {
                 value={true}
                 checked={showFollowUpAppointment}
                 label={translate('patient.assistive_technology.create_follow_up_appointment')}
-                disabled={!!editId && !!_.find(patientAssistiveTechnologies, { id: editId })?.appointment}
+                disabled={!!editId && hasActiveFollowUp(_.find(patientAssistiveTechnologies, { id: editId }))}
               />
             </Form.Group>
 
