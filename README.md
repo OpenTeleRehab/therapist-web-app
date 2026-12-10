@@ -5,8 +5,10 @@ This web client app project was bootstrapped with [React Js](https://reactjs.org
 # Requirements
 
 * [Git](https://git-scm.com/) version >= 2.0.0
-* [NodeJS](https://nodejs.org/en/download/package-manager/) version >= 10.0.0 && < 15.0.0
+* [NodeJS](https://nodejs.org/en/download/package-manager/) version 26.15.0
 * [Yarn](https://yarnpkg.com/lang/en/docs/install/#debian-stable) version == 1.22.x
+
+> The `node:26.x` Docker images used by `distribution/docker-compose.yml` don't include Yarn. To install dependencies inside the container, run `make install-npm-therapist` from `distribution`; it runs Yarn through `npx --yes yarn@1.22.22`.
 
 # Installation
 
