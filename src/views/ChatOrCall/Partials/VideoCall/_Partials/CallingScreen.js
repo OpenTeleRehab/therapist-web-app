@@ -3,10 +3,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useVideoCallContext } from '../../../../../context/VideoCallContext';
 import { mutation } from '../../../../../store/rocketchat/mutations';
 import PropTypes from 'prop-types';
+import Spinner from 'react-bootstrap/Spinner';
 import useTranslate from '../../../../../hooks/useTranslate';
 import CallingControls from './CallingControls';
 
-const CallingScreen = ({ isVideoOn, setIsVideoOn, isAudioOn, setIsAudioOn }) => {
+const CallingScreen = ({ isConnecting, isVideoOn, setIsVideoOn, isAudioOn, setIsAudioOn }) => {
   const translate = useTranslate();
   const dispatch = useDispatch();
   const callTimeout = useRef(null);
@@ -15,6 +16,11 @@ const CallingScreen = ({ isVideoOn, setIsVideoOn, isAudioOn, setIsAudioOn }) => 
   const { handleUpdateMessage, missedMsg } = useVideoCallContext();
 
   useEffect(() => {
+    // An accepted call is no longer missed
+    if (isConnecting) {
+      return;
+    }
+
     callTimeout.current = setTimeout(() => {
       // The call message this user sent never came back, so there is no call to mark missed. Close the screen rather
       // than leave it up for good.
@@ -30,7 +36,7 @@ const CallingScreen = ({ isVideoOn, setIsVideoOn, isAudioOn, setIsAudioOn }) => 
     return () => {
       clearTimeout(callTimeout.current);
     };
-  }, [videoCall]);
+  }, [videoCall, isConnecting]);
 
   return (
     <div className="incoming d-flex flex-column">
@@ -41,11 +47,16 @@ const CallingScreen = ({ isVideoOn, setIsVideoOn, isAudioOn, setIsAudioOn }) => 
           ) : (
             <h2>{videoCall?.u?.name}</h2>
           )}
-          <p>{translate('video_call_starting')}</p>
+          {isConnecting ? (
+            <Spinner animation="border" variant="light" role="status" />
+          ) : (
+            <p>{translate('video_call_starting')}</p>
+          )}
         </div>
       </div>
 
       <CallingControls
+        isConnecting={isConnecting}
         isVideoOn={isVideoOn}
         isAudioOn={isAudioOn}
         setIsVideoOn={setIsVideoOn}
@@ -56,6 +67,7 @@ const CallingScreen = ({ isVideoOn, setIsVideoOn, isAudioOn, setIsAudioOn }) => 
 };
 
 CallingScreen.propTypes = {
+  isConnecting: PropTypes.bool,
   isVideoOn: PropTypes.bool,
   isAudioOn: PropTypes.bool,
   setIsVideoOn: PropTypes.func,

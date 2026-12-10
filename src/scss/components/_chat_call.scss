@@ -225,17 +225,16 @@
   }
 }
 
+body.in-call {
+  overflow: hidden;
+}
+
+// Over the whole window, navigation included; under dialogs and toasts
 .calling {
   background-color: $dark;
   position: fixed;
-  top: 59px;
-  height: calc(100vh - 59px);
-  width: 100%;
-  z-index: 1000;
-  @include media-breakpoint-up(xl) {
-    top: 70px;
-    height: calc(100vh - 70px);
-  }
+  inset: 0;
+  z-index: $zindex-fixed + 5;
   .sidebar-toggle {
     position: absolute;
     top: 0;
@@ -295,10 +294,59 @@
       z-index: 99;
       width: 200px;
     }
+    .reconnecting-hint {
+      align-items: center;
+      animation: end-call-hint-in 0.25s ease-out;
+      background-color: rgba($black, 0.75);
+      border: 1px solid rgba($warning, 0.5);
+      border-radius: 20px;
+      color: $warning;
+      display: flex;
+      font-size: 14px;
+      gap: 8px;
+      left: 50%;
+      padding: 6px 14px;
+      position: absolute;
+      // Below the participant's name
+      top: 56px;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
     .end-call-hint {
+      align-items: center;
+      animation: end-call-hint-in 0.25s ease-out;
+      backdrop-filter: blur(6px);
+      background-color: rgba($black, 0.75);
+      border: 1px solid rgba($white, 0.15);
+      border-radius: 28px;
+      bottom: 100px;
+      box-shadow: 0 4px 16px rgba($black, 0.4);
+      color: $white;
+      display: flex;
+      font-size: 14px;
+      gap: 12px;
+      left: 50%;
+      max-width: min(680px, calc(100% - 30px));
+      padding: 8px 8px 8px 16px;
       position: fixed;
-      bottom: 78px;
-      width: 100%;
+      transform: translateX(-50%);
+      z-index: 3;
+      &-icon {
+        color: $warning;
+        flex-shrink: 0;
+      }
+      &-countdown {
+        align-items: center;
+        background-color: $danger;
+        border-radius: 50%;
+        display: inline-flex;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        height: 34px;
+        justify-content: center;
+        width: 34px;
+      }
     }
     .local,
     .remote {
@@ -310,8 +358,27 @@
       }
     }
     .local {
-      height: 100%;
-      width: 100%;
+      border: 2px solid $white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba($black, 0.35);
+      overflow: hidden;
+      position: absolute;
+      top: 60px;
+      right: 15px;
+      height: 160px;
+      width: 210px;
+      z-index: 2;
+      video {
+        object-fit: cover;
+        transform: scaleX(-1);
+      }
+      h6 {
+        font-size: 14px;
+        max-width: 190px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
       .participant {
         &-avatar {
           color: $white;
@@ -320,39 +387,111 @@
           top: 50%;
           transform: translate(-50%, -50%);
           text-align: center;
+          // Above the mirrored video
+          z-index: 1;
         }
       }
+    }
+    .remote-main {
+      position: absolute;
+      inset: 0;
+    }
+    .call-duration {
+      flex-shrink: 0;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
     }
     .remote {
       display: flex;
       flex-direction: column;
       gap: 6px;
       position: absolute;
-      top: 60px;
+      top: 226px;
       right: 15px;
+      z-index: 2;
       &-participant {
+        background-color: $dark;
         border: 2px solid $primary;
-        border-radius: 6px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba($black, 0.35);
         overflow: hidden;
         position: relative;
         height: 160px;
         width: 210px;
+        transition: border-color 0.2s ease;
+        video {
+          background-color: $black;
+          height: 100%;
+          object-fit: cover;
+          width: 100%;
+        }
         .participant {
           &-avatar {
             background-color: $dark;
+            color: $gray-500;
             display: grid;
             place-items: center;
             height: 100%;
             width: 100%;
           }
-          &-identity {
-            color: #000000;
-            position: absolute;
+          &-footer {
+            align-items: center;
+            background: linear-gradient(transparent, rgba($black, 0.75));
             bottom: 0;
+            color: $white;
+            display: flex;
+            gap: 6px;
             left: 0;
-            text-align: center;
-            margin: 0 0 6px 0;
+            padding: 16px 10px 6px;
+            position: absolute;
             width: 100%;
+            z-index: 1;
+          }
+          &-identity {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+          &-offline,
+          &-muted {
+            flex-shrink: 0;
+          }
+          &-muted {
+            color: $danger;
+          }
+        }
+        &.is-main {
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+          height: 100%;
+          width: 100%;
+          video {
+            object-fit: contain;
+          }
+          .participant-footer {
+            background: rgba($black, 0.6);
+            border-radius: 16px;
+            bottom: auto;
+            left: 50%;
+            max-width: 40%;
+            padding: 4px 14px;
+            top: 15px;
+            transform: translateX(-50%);
+            width: auto;
+          }
+          .participant-identity {
+            font-size: 16px;
+          }
+        }
+        &.is-offline {
+          border-color: $gray-500;
+          .participant-avatar {
+            opacity: 0.5;
           }
         }
       }
@@ -368,5 +507,16 @@
         z-index: 999;
       }
     }
+  }
+}
+
+@keyframes end-call-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
   }
 }

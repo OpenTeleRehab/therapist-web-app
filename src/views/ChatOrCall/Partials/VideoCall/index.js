@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useSelector } from 'react-redux';
 import { VideoCallContextProvider } from '../../../../context/VideoCallContext';
 import { CALL_STATUS } from '../../../../variables/rocketchat';
@@ -39,11 +40,33 @@ const VideoCall = () => {
     // directive naming it fails lint with "Definition for rule ... was not found".
   }, [videoCall]);
 
-  return (
+  const showRoom = showAcceptedCall && callAccessToken;
+  // Accepted, but still fetching the access token: the calling screen stays up instead of the page behind showing
+  const showCalling = !showRoom && ((showIncomingCall && !callAccessToken) || showAcceptedCall);
+  const isCallShown = !!(showRoom || showCalling);
+
+  // The call is rendered outside #root, so making #root inert keeps the page behind from being clicked or focused
+  useEffect(() => {
+    if (!isCallShown) {
+      return;
+    }
+
+    const root = document.getElementById('root');
+    root?.setAttribute('inert', '');
+    document.body.classList.add('in-call');
+
+    return () => {
+      root?.removeAttribute('inert');
+      document.body.classList.remove('in-call');
+    };
+  }, [isCallShown]);
+
+  return createPortal(
     <VideoCallContextProvider isVideoCall={isVideoCall}>
-      {showIncomingCall && !callAccessToken && (
+      {showCalling && (
         <div className="calling">
           <CallingScreen
+            isConnecting={showAcceptedCall}
             isVideoOn={isVideoOn}
             isAudioOn={isAudioOn}
             setIsVideoOn={setIsVideoOn}
@@ -52,7 +75,7 @@ const VideoCall = () => {
         </div>
       )}
 
-      {showAcceptedCall && callAccessToken && (
+      {showRoom && (
         <div className="calling">
           <Room
             callAccessToken={callAccessToken}
@@ -66,7 +89,8 @@ const VideoCall = () => {
           />
         </div>
       )}
-    </VideoCallContextProvider>
+    </VideoCallContextProvider>,
+    document.body
   );
 };
 
