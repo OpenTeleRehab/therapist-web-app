@@ -76,6 +76,11 @@ export const isGSM7 = (text) => {
   return regexp.test(text);
 };
 
+export const formatCallDuration = (seconds) =>
+  [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
+    .map(value => String(value).padStart(2, '0'))
+    .join(':');
+
 export const getParticipantName = (participant) => {
   const parts = participant?.identity?.split('###');
   return parts?.[2] ?? '';

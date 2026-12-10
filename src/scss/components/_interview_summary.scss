@@ -1,0 +1,55 @@
+// Interview history preview: the score and advice for the section shown
+.interview-summary {
+	overflow: hidden;
+	background-color: $white;
+	border: 1px solid $gray-300;
+	border-radius: .75rem;
+	box-shadow: 0 1px 3px rgba($black, .06);
+
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: .5rem;
+		padding: .75rem 1rem;
+		background-color: tint-color($primary, 90%);
+	}
+
+	&__body {
+		padding: 1rem;
+	}
+
+	&__icon {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		background-color: tint-color($primary, 90%);
+		border-radius: .625rem;
+	}
+
+	&__progress {
+		height: .5rem;
+		background-color: $gray-200;
+	}
+
+	// Dark text on a light tint: readable at any length
+	&__action {
+		display: flex;
+		align-items: flex-start;
+		gap: .5rem;
+		padding: .75rem;
+		color: $body-color;
+		line-height: 1.5;
+		background-color: tint-color($primary, 95%);
+		border-left: 4px solid $primary;
+		border-radius: .5rem;
+	}
+}
+
+.rtl .interview-summary__action,
+[dir="rtl"] .interview-summary__action {
+	border-right: 4px solid $primary;
+	border-left: 0;
+}

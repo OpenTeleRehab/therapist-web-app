@@ -11,7 +11,6 @@ const LocalParticipant = ({
   setSpeechRecognitionAvailable,
 }) => {
   const videoRef = useRef();
-  const audioRef = useRef();
   const recognitionRef = useRef();
   const { profile } = useSelector((state) => state.auth);
 
@@ -47,16 +46,6 @@ const LocalParticipant = ({
       };
     }
   }, [participant, isVideoOn]);
-
-  useEffect(() => {
-    const audioTrack = trackpubsToTracks(participant.audioTracks)[0];
-    if (audioTrack) {
-      audioTrack.attach(audioRef.current);
-      return () => {
-        audioTrack.detach();
-      };
-    }
-  }, [participant, isAudioOn]);
 
   useEffect(() => {
     restartSpeechRecognition();
@@ -142,8 +131,8 @@ const LocalParticipant = ({
           </h6>
         </div>
       )}
-      <video ref={videoRef} autoPlay />
-      <audio ref={audioRef} autoPlay />
+      {/* No local audio: it would echo */}
+      <video ref={videoRef} autoPlay muted />
     </div>
   );
 };

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FaUserCircle } from 'react-icons/fa';
+import { IoCloudOfflineOutline, IoMicOff } from 'react-icons/io5';
 import { getParticipantName } from '../../../../../utils/general';
 
-const Participant = ({ participant }) => {
+const Participant = ({ participant, isMain, isReconnecting, duration }) => {
   const [videoTracks, setVideoTracks] = useState([]);
   const [audioTracks, setAudioTracks] = useState([]);
 
@@ -59,7 +60,11 @@ const Participant = ({ participant }) => {
     return () => {
       setVideoTracks([]);
       setAudioTracks([]);
-      participant.removeAllListeners();
+      // Not removeAllListeners: the room listens to the participant too, e.g. to learn it disconnected
+      participant.off('trackSubscribed', trackSubscribed);
+      participant.off('trackUnsubscribed', trackUnsubscribed);
+      participant.off('trackEnabled', trackEnabled);
+      participant.off('trackDisabled', trackDisabled);
     };
   }, [participant]);
 
@@ -83,16 +88,31 @@ const Participant = ({ participant }) => {
     }
   }, [audioTracks]);
 
+  const name = getParticipantName(participant);
+  const showAvatar = isReconnecting || videoTracks.length === 0 || videoTracks[0].isEnabled === false;
+  const isMuted = audioTracks.length === 0 || audioTracks[0].isEnabled === false;
+
   return (
-    <div className="remote-participant">
-      {(videoTracks.length === 0 || videoTracks[0].isEnabled === false) && (
+    <div className={`remote-participant${isMain ? ' is-main' : ''}${isReconnecting ? ' is-offline' : ''}`}>
+      {showAvatar && (
         <div className="participant-avatar">
-          <FaUserCircle size={50} color="white" />
+          <FaUserCircle size={isMain ? 120 : 56} aria-hidden="true" />
         </div>
       )}
-      <p className="participant-identity">
-        {getParticipantName(participant)}
-      </p>
+      <div className="participant-footer">
+        {isReconnecting && (
+          <IoCloudOfflineOutline className="participant-offline" size={16} aria-hidden="true" />
+        )}
+        <span className="participant-identity" title={name}>
+          {name}
+        </span>
+        {isMuted && !isReconnecting && (
+          <IoMicOff className="participant-muted" size={16} aria-hidden="true" />
+        )}
+        {duration && (
+          <span className="call-duration">{duration}</span>
+        )}
+      </div>
       <video ref={videoRef} autoPlay />
       <audio ref={audioRef} autoPlay />
     </div>
@@ -100,7 +120,10 @@ const Participant = ({ participant }) => {
 };
 
 Participant.propTypes = {
-  participant: PropTypes.object
+  participant: PropTypes.object,
+  isMain: PropTypes.bool,
+  duration: PropTypes.string,
+  isReconnecting: PropTypes.bool
 };
 
 export default Participant;

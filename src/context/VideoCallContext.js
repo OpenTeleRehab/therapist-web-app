@@ -81,8 +81,11 @@ export const VideoCallContextProvider = ({ isVideoCall = false, children }) => {
     // Call accepted listener
     if (videoCall && videoCall.status === CALL_STATUS.ACCEPTED && callAccessToken === undefined) {
       if (hasStartedCall || hasAcceptedCall) {
-        // Get call access token
-        dispatch(getCallAccessToken(videoCall.u._id));
+        // Get call access token. Without one the call can't go on: end it, rather than leave the connecting screen up.
+        const endCall = () => handleUpdateMessage(videoCall._id, videoCall.rid, endedMsg);
+        dispatch(getCallAccessToken(videoCall.u._id))
+          .then(success => !success && endCall())
+          .catch(endCall);
 
         // Hide incoming call
         dispatch(mutation.showIncomingCallSuccess(false));

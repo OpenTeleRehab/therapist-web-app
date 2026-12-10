@@ -4,14 +4,19 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useVideoCallContext } from '../../../../../context/VideoCallContext';
 import { mutation } from '../../../../../store/rocketchat/mutations';
 import PropTypes from 'prop-types';
+import { FaUserCircle } from 'react-icons/fa';
+import { IoTimerOutline } from 'react-icons/io5';
 import Participant from './Participant';
 import CallingControls from './CallingControls';
+import CallingScreen from './CallingScreen';
 import LocalParticipant from './LocalParticipant';
 import ParticipantInvitation from './ParticipantInvitation';
 import { showErrorNotification } from '../../../../../store/notification/actions';
 import { languages } from '../../../../../variables/webApiAvailableLanguages';
 import Select from 'react-select';
 import { getTranslate } from 'react-localize-redux';
+import Spinner from 'react-bootstrap/Spinner';
+import { formatCallDuration } from '../../../../../utils/general';
 
 const Room = ({
   callAccessToken,
@@ -27,19 +32,31 @@ const Room = ({
   const isActive = useRef(true);
   const timerRef = useRef(null);
   const callStartRef = useRef(null);
+  const aloneSinceRef = useRef(null);
+  const hasHadParticipantRef = useRef(false);
   const { handleDeclineCall } = useVideoCallContext();
   const localize = useSelector((state) => state.localize);
-  const { videoCall } = useSelector(state => state.rocketchat);
+  const { authUserId, videoCall, selectedRoom } = useSelector(state => state.rocketchat);
   const translate = getTranslate(localize);
   const { handleAddParticipants, handleAddRoom } = useVideoCallContext();
   const [room, setRoom] = useState();
   const [participants, setParticipants] = useState([]);
+  // Twilio keeps reconnecting participants in the room
+  const [reconnectingIdentities, setReconnectingIdentities] = useState([]);
   const [speechRecognitionAvailable, setSpeechRecognitionAvailable] = useState(true);
   const [callDuration, setCallDuration] = useState(0);
-  const [showAutoEndCallHint, setShowAutoEndCallHint] = useState(false);
+  const [firstJoinedAt, setFirstJoinedAt] = useState(null);
+  // Seconds until the empty call ends, while the hint shows
+  const [autoEndIn, setAutoEndIn] = useState(null);
+  // The therapist's own connection dropped and Twilio is trying to get it back
+  const [isReconnecting, setIsReconnecting] = useState(false);
 
   useEffect(() => {
     handleAddParticipants(participants);
+
+    if (participants.length) {
+      setFirstJoinedAt(joinedAt => joinedAt ?? Date.now());
+    }
   }, [participants]);
 
   useEffect(() => {
@@ -49,10 +66,23 @@ const Room = ({
   useEffect(() => {
     const participantConnected = participant => {
       setParticipants((prevParticipants) => [...prevParticipants, participant]);
+
+      if (participant.state === 'reconnecting') {
+        participantReconnecting(participant);
+      }
     };
 
     const participantDisconnected = participant => {
       setParticipants((prevParticipants) => prevParticipants.filter(item => item.identity !== participant.identity));
+      participantReconnected(participant);
+    };
+
+    const participantReconnecting = participant => {
+      setReconnectingIdentities(prev => prev.includes(participant.identity) ? prev : [...prev, participant.identity]);
+    };
+
+    const participantReconnected = participant => {
+      setReconnectingIdentities(prev => prev.filter(identity => identity !== participant.identity));
     };
 
     const disconnected = () => {
@@ -89,6 +119,10 @@ const Room = ({
 
       room.on('participantConnected', participantConnected);
       room.on('participantDisconnected', participantDisconnected);
+      room.on('participantReconnecting', participantReconnecting);
+      room.on('participantReconnected', participantReconnected);
+      room.on('reconnecting', () => setIsReconnecting(true));
+      room.on('reconnected', () => setIsReconnecting(false));
       room.on('disconnected', disconnected);
     }).catch(error => {
       if ('code' in error) {
@@ -115,19 +149,32 @@ const Room = ({
   }, []);
 
   useEffect(() => {
-    if (participants.length) {
-      setShowAutoEndCallHint(false);
-    } else {
-      if (callDuration >= 15) {
-        setShowAutoEndCallHint(true);
-      }
-      if (callDuration >= 20) {
-        stopCallTimer();
+    const hasConnectedParticipant = participants.some(item => !reconnectingIdentities.includes(item.identity));
 
-        handleDeclineCall();
-      }
+    if (hasConnectedParticipant) {
+      hasHadParticipantRef.current = true;
+      aloneSinceRef.current = null;
+      setAutoEndIn(null);
+      return;
     }
-  }, [callDuration, participants, room]);
+
+    // Count from when the room emptied, not from the call start
+    if (aloneSinceRef.current === null) {
+      aloneSinceRef.current = callDuration;
+    }
+    const aloneDuration = callDuration - aloneSinceRef.current;
+
+    // Once someone has left, wait as long as the patient app does
+    const endAfter = hasHadParticipantRef.current ? 30 : 20;
+    const showHint = !participants.length && (hasHadParticipantRef.current || aloneDuration >= 15);
+    setAutoEndIn(showHint ? Math.max(0, endAfter - aloneDuration) : null);
+
+    if (aloneDuration >= endAfter) {
+      stopCallTimer();
+
+      handleDeclineCall();
+    }
+  }, [callDuration, participants, reconnectingIdentities, room]);
 
   const startCallTimer = () => {
     callStartRef.current = Date.now();
@@ -184,8 +231,41 @@ const Room = ({
   };
 
   if (room) {
+    const [mainParticipant, ...otherParticipants] = participants;
+    const duration = firstJoinedAt === null
+      ? undefined
+      : formatCallDuration(Math.max(0, Math.floor((Date.now() - firstJoinedAt) / 1000)));
+
     return (
       <div className="room">
+        {mainParticipant ? (
+          <div className="remote-main">
+            <Participant
+              key={mainParticipant.identity}
+              participant={mainParticipant}
+              isMain
+              isReconnecting={reconnectingIdentities.includes(mainParticipant.identity)}
+              duration={duration}
+            />
+          </div>
+        ) : (
+          // Until someone joins, and after everyone left: who was called, as the calling screen shows
+          <div className="remote-main">
+            <div className="remote-participant is-main">
+              <div className="participant-avatar">
+                <FaUserCircle size={120} aria-hidden="true" />
+              </div>
+              <div className="participant-footer">
+                <span className="participant-identity">
+                  {videoCall?.u?._id === authUserId ? selectedRoom?.name : videoCall?.u?.name}
+                </span>
+                {duration && (
+                  <span className="call-duration">{duration}</span>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
         <div className="transcript-language">
           <Select
             isDisabled={!speechRecognitionAvailable}
@@ -203,16 +283,26 @@ const Room = ({
             </p>
           )}
         </div>
-        {showAutoEndCallHint && (
+        {isReconnecting && (
+          <div className="reconnecting-hint" role="status">
+            <Spinner animation="border" size="sm" aria-hidden="true" />
+            <span>{translate('call_message.trying_to_reconnect')}</span>
+          </div>
+        )}
+        {autoEndIn !== null && (
           <div className="end-call-hint">
-            <p className="text-danger text-center">
-              {translate('chat_message.no_participants_auto_end_call')}
-            </p>
+            <IoTimerOutline className="end-call-hint-icon" size={22} aria-hidden="true" />
+            <span role="status">{translate('chat_message.no_participants_auto_end_call')}</span>
+            <span className="end-call-hint-countdown" aria-hidden="true">{autoEndIn}</span>
           </div>
         )}
         <div className="remote">
-          {participants.map(participant => (
-            <Participant key={participant.identity} participant={participant}/>
+          {otherParticipants.map(participant => (
+            <Participant
+              key={participant.identity}
+              participant={participant}
+              isReconnecting={reconnectingIdentities.includes(participant.identity)}
+            />
           ))}
         </div>
         <div className="local">
@@ -239,7 +329,16 @@ const Room = ({
     );
   }
 
-  return null;
+  // Until Twilio connects
+  return (
+    <CallingScreen
+      isConnecting
+      isVideoOn={isVideoOn}
+      isAudioOn={isAudioOn}
+      setIsVideoOn={toggleVideo}
+      setIsAudioOn={toggleAudio}
+    />
+  );
 };
 
 Room.propTypes = {

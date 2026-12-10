@@ -1,0 +1,79 @@
+// Rating question: the answer sits above the thumb and the track fills up to it.
+// --rating-percent (e.g. 40%) and --rating-ratio (e.g. 0.4) are set inline from the answer.
+$rating-thumb-size: 1.25rem;
+
+.rating-slider {
+	position: relative;
+	padding-top: 1.75rem;
+
+	.form-range {
+		&::-webkit-slider-runnable-track {
+			background: linear-gradient(to right, $primary var(--rating-percent), $gray-300 var(--rating-percent));
+		}
+
+		&::-moz-range-track {
+			background-color: $gray-300;
+		}
+
+		&::-moz-range-progress {
+			height: $form-range-track-height;
+			background-color: $primary;
+			border-radius: $form-range-track-border-radius;
+		}
+
+		&::-webkit-slider-thumb {
+			width: $rating-thumb-size;
+			height: $rating-thumb-size;
+			margin-top: ($form-range-track-height - $rating-thumb-size) * .5;
+		}
+
+		&::-moz-range-thumb {
+			width: $rating-thumb-size;
+			height: $rating-thumb-size;
+		}
+
+		// Read-only preview: keep the answer's colours instead of Bootstrap's grey
+		&:disabled {
+			cursor: default;
+
+			&::-webkit-slider-thumb {
+				background-color: $primary;
+			}
+
+			&::-moz-range-thumb {
+				background-color: $primary;
+			}
+		}
+	}
+
+	&__value {
+		position: absolute;
+		top: 0;
+		// Follows the thumb centre, which travels from half a thumb in to half a thumb from the end
+		left: calc(var(--rating-percent) + #{$rating-thumb-size} * (.5 - var(--rating-ratio)));
+		transform: translateX(-50%);
+		min-width: 1.75rem;
+		padding: 0 .375rem;
+		border-radius: $border-radius;
+		background-color: $primary;
+		color: $white;
+		font-size: $font-size-sm;
+		font-weight: $font-weight-bold;
+		line-height: 1.5rem;
+		text-align: center;
+	}
+}
+
+// A range runs right to left in RTL
+.rtl .rating-slider,
+[dir="rtl"] .rating-slider {
+	.form-range::-webkit-slider-runnable-track {
+		background: linear-gradient(to left, $primary var(--rating-percent), $gray-300 var(--rating-percent));
+	}
+
+	.rating-slider__value {
+		right: calc(var(--rating-percent) + #{$rating-thumb-size} * (.5 - var(--rating-ratio)));
+		left: auto;
+		transform: translateX(50%);
+	}
+}
