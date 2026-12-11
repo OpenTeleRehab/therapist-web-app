@@ -281,6 +281,8 @@ const AssistiveTechnologyHistory = () => {
     });
     setFrom('');
     setTo('');
+    setFormattedFrom('');
+    setFormattedTo('');
     setAppointmentType(APPOINTMENT_TYPE.ONLINE);
     setProvisionDate('');
     setFollowUpDate('');

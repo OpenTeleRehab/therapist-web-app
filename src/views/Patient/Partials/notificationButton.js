@@ -16,7 +16,7 @@ const NotificationButton = ({ icon: Icon, count, label, onClick }) => {
   }
 
   return (
-    <Button className="text-decoration-none p-0" variant="link" aria-label={label} onClick={onClick}>
+    <Button className="text-decoration-none p-0 d-inline-flex align-items-center" variant="link" aria-label={label} onClick={onClick}>
       <Icon className="chat-icon me-1" size={20} color={scssColors.primary} aria-hidden="true"/>
       <sup aria-hidden="true">{formatCount(value)}</sup>
     </Button>

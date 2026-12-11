@@ -97,14 +97,17 @@ const Patient = () => {
   ];
 
   const columnExtensions = [
+    { columnName: 'identity', width: 200 },
     { columnName: 'last_name', wordWrapEnabled: true },
     { columnName: 'first_name', wordWrapEnabled: true },
     { columnName: 'ongoing_treatment_plan', wordWrapEnabled: true },
     { columnName: 'treatment_status', wordWrapEnabled: true },
-    { columnName: 'secondary_therapist', wordWrapEnabled: true },
-    { columnName: 'supplementary_phc_worker', wordWrapEnabled: true },
+    { columnName: 'secondary_therapist', wordWrapEnabled: true, width: 300 },
+    { columnName: 'supplementary_phc_worker', wordWrapEnabled: true, width: 330 },
+    { columnName: 'health_condition_groups', wordWrapEnabled: true, width: 220 },
+    { columnName: 'health_conditions', wordWrapEnabled: true, width: 200 },
     { columnName: 'transfer', wordWrapEnabled: true, width: 150 },
-    { columnName: 'notification', wordWrapEnabled: true, width: 240 }
+    { columnName: 'notification', wordWrapEnabled: true, width: 280 }
   ];
 
   const [pageSize, setPageSize] = useState(60);

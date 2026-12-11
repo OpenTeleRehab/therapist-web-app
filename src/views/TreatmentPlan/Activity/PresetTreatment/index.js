@@ -92,7 +92,7 @@ const PresetTreatment = ({ translate, presetId, onSectionChange, setViewPreset, 
           title={name}
           cancelLabel={translate('common.close')}
           onCancel={handleViewClose}
-          size="xl"
+          fullscreen
         >
           <ViewTreatmentPlan id={id}/>
         </Dialog>

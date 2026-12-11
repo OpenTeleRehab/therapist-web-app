@@ -52,7 +52,7 @@ const ViewTreatmentPlan = ({ id }) => {
 
   return (
     <>
-      <div className="mt-lg-5">
+      <div>
         <Tabs>
           <Tab eventKey={TAB.activities} title={translate('treatment_plan.activities_tab')}>
             <ActivitySection
