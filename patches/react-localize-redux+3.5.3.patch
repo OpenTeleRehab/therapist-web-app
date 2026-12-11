@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-localize-redux/es/LocalizeProvider.js b/node_modules/react-localize-redux/es/LocalizeProvider.js
+index de40591..2b40c63 100644
+--- a/node_modules/react-localize-redux/es/LocalizeProvider.js
++++ b/node_modules/react-localize-redux/es/LocalizeProvider.js
+@@ -7,7 +7,7 @@ function _possibleConstructorReturn(self, call) { if (!self) { throw new Referen
+ function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+ 
+ import React, { Component } from 'react';
+-import { localizeReducer, getActiveLanguage, getOptions, getTranslationsForActiveLanguage, initialize as initializeAC, INITIALIZE, InitializePayload } from './localize';
++import { localizeReducer, getActiveLanguage, getOptions, getTranslationsForActiveLanguage, initialize as initializeAC, INITIALIZE } from './localize';
+ import { LocalizeContext, getContextPropsFromState } from './LocalizeContext';
+ import { storeDidChange } from './utils';
+ 

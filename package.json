@@ -66,6 +66,7 @@
     "twilio-video": "^2.36.1"
   },
   "scripts": {
+    "postinstall": "patch-package",
     "prestart": "node scripts/generate-bootstrap-rtl.js",
     "start": "react-scripts start",
     "prebuild": "node scripts/generate-bootstrap-rtl.js",
@@ -106,6 +107,7 @@
     "eslint-plugin-react": "^7.21.4",
     "eslint-plugin-standard": "^4.0.1",
     "husky": "^2.7.0",
+    "patch-package": "^8.0.1",
     "postcss": "^8.5.6",
     "postcss-rtlcss": "6.0.0",
     "typescript": "^5.9.3"
