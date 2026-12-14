@@ -603,9 +603,21 @@ const CreatePatient = ({ show, handleClose, editId }) => {
               className="basic-multi-select"
               classNamePrefix="select"
               onChange={handleMultipleSelectChange}
-              isClearable
+              controlShouldRenderValue={false}
               aria-label="Supplementary PHC Worker"
             />
+
+            <div className="mt-2">
+              {options.filter(obj => (selectedTherapists || []).includes(obj.value)).map(option => (
+                <Chip
+                  key={option.value}
+                  label={option.label}
+                  onDelete={() => handleMultipleSelectChange(
+                    options.filter(obj => obj.value !== option.value && (selectedTherapists || []).includes(obj.value))
+                  )}
+                />
+              ))}
+            </div>
 
             {pendingTransfers.length > 0 && (
               <>
@@ -614,7 +626,7 @@ const CreatePatient = ({ show, handleClose, editId }) => {
                   return (
                     <Chip
                       key={item.therapist_id}
-                      variant={item.status === 'invited' ? 'primary' : 'danger'}
+                      variant={item.status === 'invited' ? 'invited' : 'danger'}
                       label={translate('common.user.full_name', { lastName: item.last_name, firstName: item.first_name })}
                       onDelete={() => handleRemovePendingSecondaryTherapist(item.id, item.therapist_id)}
                     />
