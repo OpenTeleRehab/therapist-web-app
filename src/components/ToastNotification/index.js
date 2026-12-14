@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Toast } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import { closeNotification } from 'store/notification/actions';
@@ -12,30 +12,56 @@ const ToastNotification = () => {
   const notification = useSelector((state) => state.notification);
   const { message: messageNode, title, messageParams } = notification;
 
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const translateOr = (id, fallback) => translate(id, null, { onMissingTranslation: () => fallback });
+
+  useEffect(() => {
+    const handleOffline = () => setIsOffline(true);
+    const handleOnline = () => {
+      setIsOffline(false);
+      dispatch(closeNotification());
+    };
+
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [dispatch]);
+
+  // While offline, the toast stays visible with the offline message until the connection is back.
+  const color = isOffline ? 'danger' : notification.color;
+
   return (
     <Toast
       onClose={() => { dispatch(closeNotification()); }}
-      show={notification.show}
-      autohide
-      className={`type-${notification.color}`}
+      show={isOffline || notification.show}
+      autohide={!isOffline}
+      className={`type-${color}`}
     >
-      <Toast.Header>
+      <Toast.Header closeButton={!isOffline}>
         {
-          notification.color === 'success' &&
+          color === 'success' &&
           <BsCheckCircle size={22} className="me-2" />
         }
         {
-          notification.color === 'danger' &&
+          color === 'danger' &&
           <BsXCircle size={22} className="me-2" />
         }
         <strong className="me-auto">
-          {typeof title === 'object' ? title : translate(title)}
+          {isOffline
+            ? translateOr('toast_title.no_internet_connection', 'No internet connection')
+            : typeof title === 'object' ? title : translate(title)}
         </strong>
       </Toast.Header>
       <Toast.Body>
-        {typeof messageNode === 'object'
-          ? messageNode
-          : translate(messageNode || 'error_message.server_error', messageParams)}
+        {isOffline && translateOr('error_message.no_internet_connection', 'You are offline. Please check and reconnect your internet connection.')}
+        {!isOffline && (
+          typeof messageNode === 'object'
+            ? messageNode
+            : translate(messageNode || 'error_message.server_error', messageParams)
+        )}
       </Toast.Body>
     </Toast>
   );

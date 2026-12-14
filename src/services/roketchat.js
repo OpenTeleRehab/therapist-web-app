@@ -1,13 +1,14 @@
 import axios from 'axios';
+import { blockRequestsWhenOffline } from 'utils/offline';
 
 const createInstance = (userId, authToken) => {
-  return axios.create({
+  return blockRequestsWhenOffline(axios.create({
     baseURL: process.env.REACT_APP_ROCKET_CHAT_API_BASE_URL,
     headers: {
       'X-Auth-Token': authToken,
       'X-User-Id': userId
     }
-  });
+  }));
 };
 
 // isRefused tells a login the server rejects from one that may work later (no response, rate limit, server error).
