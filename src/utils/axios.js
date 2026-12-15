@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { blockRequestsWhenOffline } from 'utils/offline';
 import keycloak from './keycloak';
 import { paramsSerializer } from 'utils/paramsSerializer';
 
@@ -55,5 +56,10 @@ axiosInstance.interceptors.request.use(
     return Promise.reject(error);
   }
 );
+
+// Runs before the interceptor above, so no token refresh is attempted while offline either.
+blockRequestsWhenOffline(axiosInstance);
+// Also covers services that call axios directly.
+blockRequestsWhenOffline(axios);
 
 export default axiosInstance;
