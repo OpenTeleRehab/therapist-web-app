@@ -3,7 +3,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { getTranslate, Translate } from 'react-localize-redux';
 import { FaNotesMedical } from 'react-icons/fa';
-import { Button, Col, Form, Row } from 'react-bootstrap';
+import { BsCalendar3, BsClock } from 'react-icons/bs';
+import { Button, Col, Form, Row, InputGroup } from 'react-bootstrap';
 import Select from 'react-select';
 import TimeKeeper from 'react-timekeeper';
 import moment from 'moment/moment';
@@ -81,8 +82,8 @@ const AssistiveTechnologyHistory = () => {
   const [errorAssistiveTechnology, setErrorAssistiveTechnology] = useState(false);
   const [errorProvisionDate, setErrorProvisionDate] = useState(false);
   const [errorFollowUpDate, setErrorFollowUpDate] = useState(false);
-  const [errorFrom, setErrorFrom] = useState(false);
-  const [errorTo, setErrorTo] = useState(false);
+  const [errorFrom, setErrorFrom] = useState('');
+  const [errorTo, setErrorTo] = useState('');
 
   const [formFields, setFormFields] = useState({
     patientId: parseInt(patientId),
@@ -327,18 +328,27 @@ const AssistiveTechnologyHistory = () => {
         setErrorFollowUpDate(false);
       }
 
-      if (formattedFrom === '' || !moment(formattedFrom, 'hh:mm A').isValid() || !moment(now).isBefore(fromTimeThen)) {
+      if (formattedFrom === '' || !moment(formattedFrom, 'hh:mm A').locale('en').isValid()) {
         canSave = false;
-        setErrorFrom(true);
+        setErrorFrom('error_message.appointment_required');
+      } else if (!moment(now).isBefore(fromTimeThen)) {
+        canSave = false;
+        setErrorFrom('error_message.appointment_past_time');
       } else {
-        setErrorFrom(false);
+        setErrorFrom('');
       }
 
-      if (formattedTo === '' || !moment(formattedTo, 'hh:mm A').isValid() || formattedFrom === formattedTo || moment(formattedTo, 'hh:mm A').isBefore(moment(formattedFrom, 'hh:mm A')) || !moment(now).isBefore(toTimeThen)) {
+      if (formattedTo === '' || !moment(formattedTo, 'hh:mm A').locale('en').isValid()) {
         canSave = false;
-        setErrorTo(true);
+        setErrorTo('error_message.appointment_required');
+      } else if (formattedFrom === formattedTo || moment(formattedTo, 'hh:mm A').locale('en').isBefore(moment(formattedFrom, 'hh:mm A').locale('en'))) {
+        canSave = false;
+        setErrorTo('error_message.appointment_less_than_start_time');
+      } else if (!moment(now).isBefore(toTimeThen)) {
+        canSave = false;
+        setErrorTo('error_message.appointment_past_time');
       } else {
-        setErrorTo(false);
+        setErrorTo('');
       }
     }
 
@@ -406,6 +416,18 @@ const AssistiveTechnologyHistory = () => {
       handleConfirm();
     }
   };
+
+  const handleFromClick = () => {
+    setShowFromTime(true);
+    setShowToTime(false);
+  };
+
+  const handleToClick = () => {
+    setShowToTime(true);
+    setShowFromTime(false);
+  };
+
+  const isToDisabled = typeof from !== 'object';
 
   const handleFromTextChange = (value) => {
     setFormattedFrom(value);
@@ -597,6 +619,14 @@ const AssistiveTechnologyHistory = () => {
                       className: errorFollowUpDate ? 'form-control is-invalid' : 'form-control',
                       placeholder: translate('placeholder.follow_up_date')
                     }}
+                    renderInput={(inputProps, openCalendar) => (
+                      <InputGroup>
+                        <InputGroup.Text role="button" onClick={openCalendar} aria-hidden="true">
+                          <BsCalendar3 />
+                        </InputGroup.Text>
+                        <input {...inputProps} />
+                      </InputGroup>
+                    )}
                     dateFormat={settings.date_format}
                     timeFormat={false}
                     isValidDate={validateDate}
@@ -606,27 +636,35 @@ const AssistiveTechnologyHistory = () => {
                     locale={userLocale}
                   />
                   {errorFollowUpDate && (
-                    <Form.Control.Feedback type="invalid">
+                    <Form.Control.Feedback type="invalid" className="d-block">
                       {translate('error.follow_up_date')}
                     </Form.Control.Feedback>
                   )}
                 </Form.Group>
-                <Form.Group className="mb-3" controlId="groupTime">
+                <Form.Group className="mb-3">
                   <Row className="gx-2">
                     <Col>
                       <label className="form-label" htmlFor="time-from">{translate('appointment.from')}</label>
                       <span className="text-dark ms-1">*</span>
-                      <Form.Control
-                        type="text"
-                        name="from"
-                        value={formattedFrom}
-                        onChange={(e) => handleFromTextChange(e.target.value)}
-                        placeholder={translate('placeholder.time')}
-                        onClick={() => [setShowFromTime(true), setShowToTime(false)]}
-                      />
+                      <InputGroup>
+                        <InputGroup.Text role="button" onClick={handleFromClick} aria-hidden="true">
+                          <BsClock />
+                        </InputGroup.Text>
+                        <Form.Control
+                          id="time-from"
+                          type="text"
+                          name="from"
+                          autoComplete="off"
+                          value={formattedFrom}
+                          onChange={(e) => handleFromTextChange(e.target.value)}
+                          placeholder={translate('placeholder.time')}
+                          onClick={handleFromClick}
+                          isInvalid={!!errorFrom}
+                        />
+                      </InputGroup>
                       {errorFrom && (
                         <Form.Control.Feedback type="invalid" className="d-block">
-                          {translate('error_message.appointment_from')}
+                          {translate(errorFrom)}
                         </Form.Control.Feedback>
                       )}
                       {showFromTime &&
@@ -650,18 +688,31 @@ const AssistiveTechnologyHistory = () => {
                     <Col>
                       <label className="form-label" htmlFor="time-to">{translate('appointment.to')}</label>
                       <span className="text-dark ms-1">*</span>
-                      <Form.Control
-                        type="text"
-                        name="to"
-                        value={formattedTo}
-                        onChange={(e) => handleToTextChange(e.target.value)}
-                        placeholder={translate('placeholder.time')}
-                        onClick={() => [setShowToTime(true), setShowFromTime(false)]}
-                        disabled={typeof from !== 'object'}
-                      />
+                      <InputGroup>
+                        <InputGroup.Text
+                          role="button"
+                          onClick={isToDisabled ? undefined : handleToClick}
+                          className={isToDisabled ? 'opacity-50' : ''}
+                          aria-hidden="true"
+                        >
+                          <BsClock />
+                        </InputGroup.Text>
+                        <Form.Control
+                          id="time-to"
+                          type="text"
+                          name="to"
+                          autoComplete="off"
+                          value={formattedTo}
+                          onChange={(e) => handleToTextChange(e.target.value)}
+                          placeholder={translate('placeholder.time')}
+                          onClick={handleToClick}
+                          disabled={isToDisabled}
+                          isInvalid={!!errorTo}
+                        />
+                      </InputGroup>
                       {errorTo && (
                         <Form.Control.Feedback type="invalid" className="d-block">
-                          {translate('error_message.appointment_to')}
+                          {translate(errorTo)}
                         </Form.Control.Feedback>
                       )}
                       {showToTime &&

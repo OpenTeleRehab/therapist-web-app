@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Form, Col, Row } from 'react-bootstrap';
+import { Form, Col, Row, InputGroup } from 'react-bootstrap';
 import settings from 'settings';
 import Datetime from '../../../../components/DateTime';
 import moment from 'moment/moment';
 import TimeKeeper from 'react-timekeeper';
 import { useSelector } from 'react-redux';
 import { ImInfo } from 'react-icons/im';
+import { BsCalendar3, BsClock } from 'react-icons/bs';
 import { getTranslate } from 'react-localize-redux';
 import { isGSM7 } from 'utils/general';
 import { TEXT_MAX_LENGTH } from 'variables/sms';
@@ -145,6 +146,8 @@ const SmsToolbar = (props) => {
     setShowTime(true);
   };
 
+  const isTimeDisabled = typeof date !== 'object';
+
   const handleTimeChange = (value) => {
     setTime(value || '');
   };
@@ -197,7 +200,7 @@ const SmsToolbar = (props) => {
             aria-label="Chat text"
             disabled="disabled"
           />
-          <Form.Group controlId="groupDateTime" className="mb-3 mt-2">
+          <Form.Group className="mb-3 mt-2">
             <Row className="gx-2">
               <Col>
                 <label className="form-label" htmlFor="appointment-date">{translate('appointment.date')}</label>
@@ -210,6 +213,14 @@ const SmsToolbar = (props) => {
                     className: errorDate ? 'form-control is-invalid' : 'form-control',
                     placeholder: translate('placeholder.date')
                   }}
+                  renderInput={(inputProps, openCalendar) => (
+                    <InputGroup>
+                      <InputGroup.Text role="button" onClick={openCalendar} aria-hidden="true">
+                        <BsCalendar3 />
+                      </InputGroup.Text>
+                      <input {...inputProps} />
+                    </InputGroup>
+                  )}
                   dateFormat={settings.date_format}
                   timeFormat={false}
                   closeOnSelect={true}
@@ -226,14 +237,28 @@ const SmsToolbar = (props) => {
               <Col>
                 <label className="form-label" htmlFor="time-from">{translate('common.time')}</label>
                 <span className="text-dark ms-1">*</span>
-                <Form.Control
-                  type="text"
-                  name="from"
-                  defaultValue={formattedTime}
-                  placeholder={translate('placeholder.time')}
-                  onClick={handleTimeClick}
-                  disabled={typeof date !== 'object'}
-                />
+                <InputGroup>
+                  <InputGroup.Text
+                    role="button"
+                    onClick={isTimeDisabled ? undefined : handleTimeClick}
+                    className={isTimeDisabled ? 'opacity-50' : ''}
+                    aria-hidden="true"
+                  >
+                    <BsClock />
+                  </InputGroup.Text>
+                  <Form.Control
+                    id="time-from"
+                    type="text"
+                    name="from"
+                    autoComplete="off"
+                    value={formattedTime}
+                    readOnly
+                    placeholder={translate('placeholder.time')}
+                    onClick={handleTimeClick}
+                    disabled={isTimeDisabled}
+                    isInvalid={!!errorTime}
+                  />
+                </InputGroup>
                 {showTime &&
                     <TimeKeeper
                       time={time.formatted12 ? time.formatted12 : time ? moment(time).locale('en-us').format('hh:mm a') : '12:00 am'}

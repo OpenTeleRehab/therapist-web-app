@@ -3,7 +3,8 @@ import PropTypes from 'prop-types';
 import Dialog from 'components/Dialog';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
-import { Form, Col, Row } from 'react-bootstrap';
+import { Form, Col, Row, InputGroup } from 'react-bootstrap';
+import { BsCalendar3, BsClock } from 'react-icons/bs';
 import { getUsers } from '../../../store/user/actions';
 import Datetime from 'components/DateTime';
 import moment from 'moment';
@@ -364,6 +365,13 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
     setShowToTime(false);
   };
 
+  const handleToClick = () => {
+    setShowToTime(true);
+    setShowFromTime(false);
+  };
+
+  const isToDisabled = typeof from !== 'object';
+
   const handleFromTextChange = (value) => {
     setFormattedFrom(value);
     if (!value) {
@@ -528,6 +536,14 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
               className: errorDate ? 'form-control is-invalid' : 'form-control',
               placeholder: translate('placeholder.date')
             }}
+            renderInput={(inputProps, openCalendar) => (
+              <InputGroup>
+                <InputGroup.Text role="button" onClick={openCalendar} aria-hidden="true">
+                  <BsCalendar3 />
+                </InputGroup.Text>
+                <input {...inputProps} />
+              </InputGroup>
+            )}
             dateFormat={settings.date_format}
             timeFormat={false}
             closeOnSelect={true}
@@ -541,19 +557,27 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
             </Form.Control.Feedback>
           )}
         </Form.Group>
-        <Form.Group className="mb-3" controlId="groupTime">
+        <Form.Group className="mb-3">
           <Row className="gx-2">
             <Col>
               <label className="form-label" htmlFor="time-from">{translate('appointment.from')}</label>
               <span className="text-dark ms-1">*</span>
-              <Form.Control
-                type="text"
-                name="from"
-                value={formattedFrom}
-                onChange={(e) => handleFromTextChange(e.target.value)}
-                placeholder={translate('placeholder.time')}
-                onClick={handleFromClick}
-              />
+              <InputGroup>
+                <InputGroup.Text role="button" onClick={handleFromClick} aria-hidden="true">
+                  <BsClock />
+                </InputGroup.Text>
+                <Form.Control
+                  id="time-from"
+                  type="text"
+                  name="from"
+                  autoComplete="off"
+                  value={formattedFrom}
+                  onChange={(e) => handleFromTextChange(e.target.value)}
+                  placeholder={translate('placeholder.time')}
+                  onClick={handleFromClick}
+                  isInvalid={!!errorFrom}
+                />
+              </InputGroup>
               {errorFrom && (
                 <Form.Control.Feedback type="invalid" className="d-block">
                   {translate(errorFrom)}
@@ -580,15 +604,28 @@ const CreatePatient = ({ show, handleClose, selectedPatientId, appointment, sele
             <Col>
               <label className="form-label" htmlFor="time-to">{translate('appointment.to')}</label>
               <span className="text-dark ms-1">*</span>
-              <Form.Control
-                type="text"
-                name="to"
-                value={formattedTo}
-                onChange={(e) => handleToTextChange(e.target.value)}
-                placeholder={translate('placeholder.time')}
-                onClick={() => [setShowToTime(true), setShowFromTime(false)]}
-                disabled={typeof from !== 'object'}
-              />
+              <InputGroup>
+                <InputGroup.Text
+                  role="button"
+                  onClick={isToDisabled ? undefined : handleToClick}
+                  className={isToDisabled ? 'opacity-50' : ''}
+                  aria-hidden="true"
+                >
+                  <BsClock />
+                </InputGroup.Text>
+                <Form.Control
+                  id="time-to"
+                  type="text"
+                  name="to"
+                  autoComplete="off"
+                  value={formattedTo}
+                  onChange={(e) => handleToTextChange(e.target.value)}
+                  placeholder={translate('placeholder.time')}
+                  onClick={handleToClick}
+                  disabled={isToDisabled}
+                  isInvalid={!!errorTo}
+                />
+              </InputGroup>
               {errorTo && (
                 <Form.Control.Feedback type="invalid" className="d-block">
                   {translate(errorTo)}
