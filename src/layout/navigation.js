@@ -12,6 +12,7 @@ import moment from 'moment';
 import settings from 'settings';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
+import { unregisterPushNotifications } from 'utils/pushNotifications';
 
 const Navigation = ({ translate }) => {
   const { keycloak } = useKeycloak();
@@ -29,12 +30,13 @@ const Navigation = ({ translate }) => {
 
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (isChatConnected) {
       unSubscribeEvent(chatSocket, subscribeIds.roomMessageId);
       unSubscribeEvent(chatSocket, subscribeIds.notifyLoggedId);
       chatLogout(chatSocket, subscribeIds.loginId);
     }
+    await unregisterPushNotifications();
     if (keycloak.authenticated) {
       keycloak.logout();
     }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Badge, Button, Nav, Tab } from 'react-bootstrap';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -37,6 +37,7 @@ import { renderLeadAndSupplementPhcWorkers } from 'utils/phcWorker';
 import { useKeycloak } from '@react-keycloak/web';
 import { renderLeadAndSupplementTherapists } from 'utils/therapist';
 import { REFERRAL_STATUS, TRANSFER_STATUS } from '../../variables/patient';
+import { ACTIVITY_COMPLETION_EVENT, listenToPushNotifications } from 'utils/pushNotifications';
 
 const VIEW_PATIENT = 'patient';
 const VIEW_TRANSFER = 'transfer';
@@ -115,19 +116,40 @@ const Patient = () => {
   const [searchValue, setSearchValue] = useState('');
   const [filters, setFilters] = useState([]);
 
+  // The list's last request, which a patient's completed activities repeat (the completion progress)
+  const latestUsersParams = useRef(null);
   useEffect(() => {
     setCurrentPage(0);
   }, [pageSize, searchValue, filters]);
 
   useEffect(() => {
+    let reloadTimer;
+
+    const unsubscribe = listenToPushNotifications(data => {
+      if (data.event_type === ACTIVITY_COMPLETION_EVENT && latestUsersParams.current) {
+        // Once for completions synced together
+        clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(() => dispatch(getUsers(latestUsersParams.current)), 1000);
+      }
+    });
+
+    return () => {
+      clearTimeout(reloadTimer);
+      unsubscribe();
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
     if (profile !== undefined && countries.length && search === '') {
-      dispatch(getUsers({
+      const params = {
         therapist_id: profile.type === USER_GROUPS.THERAPIST ? profile.id : null,
         filters,
         search_value: searchValue,
         page_size: pageSize,
         page: currentPage + 1
-      }));
+      };
+      latestUsersParams.current = params;
+      dispatch(getUsers(params));
       if (profile.type === USER_GROUPS.THERAPIST) {
         dispatch(getTherapistsByClinic(profile.clinic_id));
       }
