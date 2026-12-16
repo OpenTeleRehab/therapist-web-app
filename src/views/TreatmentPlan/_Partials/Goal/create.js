@@ -60,6 +60,7 @@ const CreateTreatmentGoal = ({ show, editIndex, goals, setGoals, handleClose }) 
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
+      e.stopPropagation();
       handleConfirm();
     }
   };
