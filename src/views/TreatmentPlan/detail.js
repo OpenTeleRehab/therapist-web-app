@@ -136,15 +136,16 @@ const ViewTreatmentPlan = () => {
         </div>
       )}
       <div>
-        <div className="d-flex align-self-center">
-          <h4>{formFields.name}</h4>
+        <div className="d-flex align-items-start">
+          <h4 className="treatment-plan-title text-break me-2">{`${formFields.name}`}</h4>
+          <span className="me-2 flex-shrink-0">
+            {renderStatusBadge(treatmentPlansDetail)}
+          </span>
+
           {patientId ? (
             <>
-              <span className="mb-2 ms-3">
-                {renderStatusBadge(treatmentPlansDetail)}
-              </span>
               <Button
-                className="ms-auto"
+                className="ms-auto text-nowrap flex-shrink-0"
                 variant="outline-primary"
                 as={Link}
                 to={ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', patientId)}
@@ -152,7 +153,7 @@ const ViewTreatmentPlan = () => {
                 &lt; {translate('treatment_plan.back_to_list')}
               </Button>
               <Button
-                className="ms-2"
+                className="ms-2 text-nowrap flex-shrink-0"
                 variant="outline-primary"
                 onClick={handleDownload}
                 disabled={downloading}
@@ -161,7 +162,7 @@ const ViewTreatmentPlan = () => {
                 {translate('common.download')}
               </Button>
               <Button
-                className="ms-2"
+                className="ms-2 text-nowrap flex-shrink-0"
                 variant="primary"
                 as={Button}
                 onClick={handleOnClick}
@@ -173,7 +174,7 @@ const ViewTreatmentPlan = () => {
           ) : (
             <>
               <Button
-                className="ms-auto me-2"
+                className="ms-auto me-2 text-nowrap flex-shrink-0"
                 variant="outline-primary"
                 as={Link}
                 to={ROUTES.LIBRARY_PRESET_TREATMENT}
@@ -181,13 +182,13 @@ const ViewTreatmentPlan = () => {
                 &lt; {translate('treatment_plan.back_to_preset_list')}
               </Button>
               <Button
-                className="me-2"
+                className="me-2 text-nowrap flex-shrink-0"
                 variant="outline-primary"
                 onClick={handleAssign}
               >
                 {translate('common.assign')}
               </Button>
-              <DropdownButton align="end" variant="primary" title={translate('common.action')}>
+              <DropdownButton className="flex-shrink-0" align="end" variant="primary" title={translate('common.action')}>
                 <Dropdown.Item as={Link} to={ROUTES.LIBRARY_TREATMENT_PLAN_EDIT.replace(':id', id)}>
                   {translate('common.edit')}
                 </Dropdown.Item>
