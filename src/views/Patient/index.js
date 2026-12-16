@@ -186,7 +186,7 @@ const Patient = () => {
 
   return (
     <>
-      <Tab.Container mountOnEnter activeKey={view}>
+      <Tab.Container mountOnEnter unmountOnExit activeKey={view}>
         <Nav variant="tabs" className="mb-3">
           <Nav.Item>
             <Nav.Link as={Link} to={ROUTES.PATIENT} eventKey={VIEW_PATIENT}>
