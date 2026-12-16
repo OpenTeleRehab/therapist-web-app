@@ -16,3 +16,31 @@ export const blockRequestsWhenOffline = (instance) => {
   instance.interceptors.request.use(rejectWhenOffline);
   return instance;
 };
+
+export const blockPageWhileOffline = () => {
+  const blocked = new Set();
+  const block = (element) => {
+    if (element !== backdrop && !element.inert) {
+      element.inert = true;
+      blocked.add(element);
+    }
+  };
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop show';
+  backdrop.style.setProperty('z-index', '1075', 'important');
+
+  [...document.body.children].forEach(block);
+  document.body.appendChild(backdrop);
+
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => node instanceof HTMLElement && block(node)));
+  });
+  observer.observe(document.body, { childList: true });
+
+  return () => {
+    observer.disconnect();
+    backdrop.remove();
+    blocked.forEach((element) => { element.inert = false; });
+  };
+};

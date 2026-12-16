@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { closeNotification } from 'store/notification/actions';
 import { BsCheckCircle, BsXCircle } from 'react-icons/bs';
 import { getTranslate } from 'react-localize-redux';
+import { blockPageWhileOffline } from 'utils/offline';
 
 const ToastNotification = () => {
   const localize = useSelector((state) => state.localize);
@@ -29,6 +30,9 @@ const ToastNotification = () => {
       window.removeEventListener('online', handleOnline);
     };
   }, [dispatch]);
+
+  // Nothing but this message can be used until the connection is back
+  useEffect(() => (isOffline ? blockPageWhileOffline() : undefined), [isOffline]);
 
   // While offline, the toast stays visible with the offline message until the connection is back.
   const color = isOffline ? 'danger' : notification.color;
