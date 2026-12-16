@@ -41,7 +41,7 @@ const ViewPatient = () => {
         <PatientInfo id={patientId} translate={translate} />
       </div>
 
-      <Tab.Container mountOnEnter activeKey={view}>
+      <Tab.Container mountOnEnter unmountOnExit activeKey={view}>
         <Nav variant='tabs' className='mt-3'>
           <Nav.Item>
             <Nav.Link
