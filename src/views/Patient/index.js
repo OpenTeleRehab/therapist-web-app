@@ -37,7 +37,7 @@ import { renderLeadAndSupplementPhcWorkers } from 'utils/phcWorker';
 import { useKeycloak } from '@react-keycloak/web';
 import { renderLeadAndSupplementTherapists } from 'utils/therapist';
 import { REFERRAL_STATUS, TRANSFER_STATUS } from '../../variables/patient';
-import { ACTIVITY_COMPLETION_EVENT, listenToPushNotifications } from 'utils/pushNotifications';
+import { ACTIVITY_COMPLETION_EVENT, APPOINTMENT_EVENT, listenToPushNotifications } from 'utils/pushNotifications';
 
 const VIEW_PATIENT = 'patient';
 const VIEW_TRANSFER = 'transfer';
@@ -126,8 +126,10 @@ const Patient = () => {
     let reloadTimer;
 
     const unsubscribe = listenToPushNotifications(data => {
-      if (data.event_type === ACTIVITY_COMPLETION_EVENT && latestUsersParams.current) {
-        // Once for completions synced together
+      const reloadsList = [ACTIVITY_COMPLETION_EVENT, APPOINTMENT_EVENT].includes(data.event_type);
+
+      if (reloadsList && latestUsersParams.current) {
+        // Once for pushes that come together
         clearTimeout(reloadTimer);
         reloadTimer = setTimeout(() => dispatch(getUsers(latestUsersParams.current)), 1000);
       }
