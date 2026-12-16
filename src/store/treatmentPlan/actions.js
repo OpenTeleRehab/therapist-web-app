@@ -6,6 +6,7 @@ import {
   showErrorNotification,
   showSuccessNotification
 } from 'store/notification/actions';
+import { downloadTimestamp, safeFileName } from 'utils/file';
 
 // Actions
 export const createTreatmentPlan = payload => async (dispatch) => {
@@ -93,18 +94,39 @@ export const resetTreatmentPlanDetailActivities = () => async dispatch => {
   dispatch(mutation.resetTreatmentPlanDetailActivities());
 };
 
-export const downloadTreatmentPlan = id => async (dispatch) => {
+export const downloadTreatmentPlan = (id, name) => async (dispatch, getState) => {
   dispatch(mutation.downloadTreatmentPlanRequest());
+  const timestamp = downloadTimestamp();
+  const { previewData } = getState().treatmentPlan.treatmentPlansDetail;
+  const materials = _.uniqBy(
+    (previewData?.materials || []).filter(material => material.file && material.file.fileGroupType !== 'common.type.image'),
+    material => material.file.id
+  );
+  let failedFiles = 0;
+  for (const material of materials) {
+    const file = await TreatmentPlan.downloadMaterialFile(material.file.id);
+    if (file) {
+      saveAs(file, safeFileName(`${timestamp}-${material.title}-${String(material.file.fileName || material.file.id).toLowerCase()}`));
+    } else {
+      failedFiles += 1;
+    }
+  }
+
   const res = await TreatmentPlan.downloadTreatmentPlan(id);
-  if (res) {
-    dispatch(mutation.downloadTreatmentPlanSuccess());
-    saveAs(res, 'treatment_plan.pdf');
-    return true;
-  } else {
+  if (!res) {
     dispatch(mutation.downloadTreatmentPlanFail());
-    dispatch(showErrorNotification('toast_title.error_message', res.message));
+    dispatch(showErrorNotification('toast_title.error_message', 'error_message.server_error'));
     return false;
   }
+
+  dispatch(mutation.downloadTreatmentPlanSuccess());
+  saveAs(res, safeFileName(`${timestamp}-${(name || 'treatment_plan').toLowerCase()}.pdf`));
+  if (failedFiles) {
+    dispatch(showErrorNotification('toast_title.error_message', 'activity.files_not_downloaded', { number: failedFiles }));
+  } else {
+    dispatch(showSuccessNotification('common.download', 'activity.file_has_been_downloaded_successfully'));
+  }
+  return true;
 };
 
 export const addExerciseDataPreview = (id) => (dispatch, getState) => {

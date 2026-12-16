@@ -1,5 +1,6 @@
 import { isCancel } from 'axios';
 import axios from 'utils/axios';
+import adminAxios from 'utils/admin-axios';
 import { getCountryIsoCode } from 'utils/country';
 import { TYPE } from '../variables/treatmentPlan';
 
@@ -104,14 +105,14 @@ const deleteTreatmentPlan = id => {
 
 const downloadTreatmentPlan = id => {
   return axios.get(`/treatment-plan/export/${id}`, { responseType: 'blob' })
-    .then(
-      res => {
-        return res.data;
-      }
-    )
-    .catch((e) => {
-      return e.response.data;
-    });
+    .then(res => res.data)
+    .catch(() => null);
+};
+
+const downloadMaterialFile = id => {
+  return adminAxios.get(`/file/${id}`, { responseType: 'blob' })
+    .then(res => res.data)
+    .catch(() => null);
 };
 
 export const TreatmentPlan = {
@@ -120,5 +121,6 @@ export const TreatmentPlan = {
   getTreatmentPlans,
   getTreatmentPlansDetail,
   deleteTreatmentPlan,
-  downloadTreatmentPlan
+  downloadTreatmentPlan,
+  downloadMaterialFile
 };

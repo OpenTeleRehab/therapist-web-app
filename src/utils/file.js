@@ -71,3 +71,11 @@ export const downloadFile = async (path) => {
     }
   }
 };
+
+const pad = (value) => String(value).padStart(2, '0');
+
+export const downloadTimestamp = (now = new Date()) =>
+  `${pad(now.getDate())}${pad(now.getMonth() + 1)}${String(now.getFullYear()).slice(2)}` +
+  `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
+export const safeFileName = (name) => name.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '-');

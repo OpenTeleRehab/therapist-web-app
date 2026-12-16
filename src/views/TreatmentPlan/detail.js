@@ -117,7 +117,7 @@ const ViewTreatmentPlan = () => {
 
   const handleDownload = () => {
     setDownloading(true);
-    dispatch(downloadTreatmentPlan(id)).then(() => setDownloading(false));
+    dispatch(downloadTreatmentPlan(id, formFields.name)).then(() => setDownloading(false));
   };
 
   const handleAssign = () => {
