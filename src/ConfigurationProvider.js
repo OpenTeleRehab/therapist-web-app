@@ -25,11 +25,24 @@ import Pusher from 'pusher-js';
 import { getTranslate } from 'react-localize-redux';
 import moment from 'moment';
 import { getAppointments } from 'store/appointment/actions';
+import { useQueryClient } from '@tanstack/react-query';
+import { END_POINTS } from 'variables/endPoint';
+import * as ROUTES from 'variables/routes';
+import { getTransfers } from 'store/transfer/actions';
+import {
+  APPOINTMENT_EVENT,
+  REFERRAL_ASSIGNMENT_EVENT,
+  TRANSFER_EVENT,
+  listenToPushNotifications,
+  registerPushNotifications,
+  unregisterPushNotifications
+} from 'utils/pushNotifications';
 
 let echo = null;
 
 const ConfigurationProvider = ({ children }) => {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const profile = useSelector((state) => state.auth.profile);
@@ -149,10 +162,42 @@ const ConfigurationProvider = ({ children }) => {
     }
   }, [profile, appLoading, translate]);
 
+  useEffect(() => {
+    if (!profile?.id) {
+      return;
+    }
+
+    registerPushNotifications();
+
+    // The browser shows the notification (`public/firebase-messaging-sw.js`); the open tabs reload what it is about.
+    // For appointments, what the menu counts: with health workers (the query) and with patients (the store).
+    return listenToPushNotifications(data => {
+      if (data.event_type === APPOINTMENT_EVENT) {
+        queryClient.invalidateQueries({ queryKey: [END_POINTS.APPOINTMENTS] });
+
+        // The appointment page reloads the store itself, with its own filter
+        if (!window.location.pathname.startsWith(ROUTES.APPOINTMENT)) {
+          dispatch(getAppointments({
+            now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss'),
+            date: moment().locale('en').format(settings.date_format),
+            therapist_id: profile.id
+          }));
+        }
+      } else if (data.event_type === TRANSFER_EVENT) {
+        dispatch(getTransfers());
+      } else if (data.event_type === REFERRAL_ASSIGNMENT_EVENT) {
+        // The referral tab's list and its count
+        queryClient.invalidateQueries({ queryKey: [END_POINTS.PATIENT_REFERRAL_ASSIGNMENT] });
+        queryClient.invalidateQueries({ queryKey: [END_POINTS.PATIENT_REFERRAL_ASSIGNMENT_COUNT] });
+      }
+    });
+  }, [profile?.id, queryClient, dispatch]);
+
   const { pause, reset } = useIdleTimer({
     timeout: 1000 * settings.appIdleTimeout,
     crossTab: true,
-    onIdle: () => {
+    onIdle: async () => {
+      await unregisterPushNotifications();
       keycloak.logout({ redirectUri: window.location.origin });
     }
   });

@@ -27,6 +27,7 @@ import { END_POINTS } from 'variables/endPoint';
 import { APPOINTMENT_RECIPIENT_TYPES } from 'variables/appointment';
 import { useMutationAction } from 'hooks/useMutationAction';
 import Section from './Partials/section';
+import { APPOINTMENT_EVENT, listenToPushNotifications } from 'utils/pushNotifications';
 
 const calendarLocales = [...allLocales, enLocale, kmLocale];
 // Shared reference: a new {} per render would re-run every effect depending on appointments.
@@ -117,6 +118,13 @@ const Appointment = ({ translate }) => {
       dispatch(getAppointments(filter));
     }
   }, [dispatch, date, selectedDate, patientId, countries]);
+
+  // Appointments with patients are in the store, not under the query key the push invalidates
+  useEffect(() => listenToPushNotifications(data => {
+    if (data.event_type === APPOINTMENT_EVENT && latestFilter.current.date) {
+      dispatch(getAppointments({ ...latestFilter.current, now: moment.utc().locale('en').format('YYYY-MM-DD HH:mm:ss') }));
+    }
+  }), [dispatch]);
 
   useEffect(() => {
     if (date && !Array.isArray(appointmentsWithPatients) && appointmentsWithPatients && appointmentsWithPatients.unreadAppointments.length) {
